@@ -1,0 +1,11 @@
+# Scratch / temporary
+write-test.html
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# OS files
+Thumbs.db
+.DS_Store
