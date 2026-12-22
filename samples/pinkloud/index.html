@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinkloud | Social media studio</title>
+<meta name="description" content="Concept website for Pinkloud, a made-up social media studio.">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="%23e2355f"><path d="M16 29C-8 14 6-4 16 8 26-4 40 14 16 29Z"/></svg>'>
+<link rel="stylesheet" href="/samples/core.css">
+<style>
+:root{--bg:#f7b9c6;--ink:#3d0a1e;--body:Figtree,sans-serif;--disp:"Big Shoulders Display",sans-serif;--r:99px}
+h1,h2{font-weight:900;line-height:.86;letter-spacing:-.015em;text-transform:uppercase}
+h1{font-size:clamp(4.2rem,min(11.6vw,25vh),15rem)}
+.top nav{background:var(--bg);padding:.75rem 1.4rem;border-radius:99px}
+.brand{background:var(--bg);padding:.5rem 1rem;border-radius:99px;margin-left:-1rem;font-family:var(--disp);font-weight:900;font-size:1.6rem;letter-spacing:0}
+h2{font-size:clamp(3rem,min(8.6vw,17vh),10rem)}
+.hero .pin{display:flex;flex-direction:column;justify-content:flex-end;gap:1.6rem}
+.lead{max-width:25rem;font-size:1.15rem;line-height:1.5;font-weight:500}
+.about .pin{display:grid;place-content:center;justify-items:center;text-align:center;gap:1.6rem}
+.about h2{font-size:clamp(3.2rem,min(11vw,22vh),13rem);color:#fff}
+.about .lead{color:#fff;background:#e2355f;border-radius:14px;padding:.7rem 1.2rem;max-width:27rem}
+.services .pin,.process .pin{display:flex;flex-direction:column;justify-content:space-between}
+.steps{display:flex;flex-direction:column;gap:.1rem;max-width:32rem}
+.step h3{font-family:var(--disp);font-weight:800;font-size:clamp(1.5rem,min(2.7vw,4.6vh),2.9rem);line-height:1;text-transform:uppercase;opacity:.28;transition:.4s;transform-origin:0 50%}
+.step p{max-height:0;overflow:hidden;opacity:0;font-size:1.05rem;line-height:1.45;font-weight:500;transition:.5s cubic-bezier(.16,1,.3,1)}
+.step.is h3{opacity:1;transform:scale(1.14)}
+.step.is h3{padding-top:.18em}
+.step.is p{max-height:5rem;opacity:1;padding:.5rem 0 .7rem}
+.work .pin{display:flex;flex-direction:column;justify-content:space-between}
+.work h2,.ind{width:fit-content}
+.work h2 .ln{background:var(--ink);color:#fff;width:fit-content;padding:.07em .16em .03em;margin-bottom:.06em;border-radius:.1em}
+.ind{display:flex;flex-wrap:wrap;gap:.5rem}
+.ind li{background:var(--ink);color:#fff;padding:.6rem 1.1rem;border-radius:99px;font-weight:600}
+@media(max-width:799px){.services .steps{background:var(--bg);padding:.9rem 1rem;margin-left:-1rem;border-radius:16px}.services h2 .ln{background:var(--bg);width:fit-content;padding-right:.15em}}
+.contact .pin{display:flex;flex-direction:column;justify-content:flex-end;gap:.9rem}
+.mail{font-size:clamp(1.3rem,2.2vw,2.1rem);font-weight:600;width:fit-content}
+</style>
+<script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import { THREE, boot, makeRenderer, at, atColor, clamp, lerp, smooth, damp, inMark, loadImage, rng } from "/samples/core.js";
+const MARK = [Array.from({ length: 60 }, (_, i) => { // a heart
+  const t = i / 60 * Math.PI * 2; return [475 + 29 * 16 * Math.sin(t) ** 3, 395 - 29 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; })];
+const N = innerWidth < 800 ? 420 : 860, TAU = Math.PI * 2;
+const BG = ["#f7b9c6", "#e2355f", "#ffc877", "#cbb8f3", "#f3ece6", "#3d0a1e"].map((c) => new THREE.Color(c));
+const INK = ["#3d0a1e", "#3d0a1e", "#3d0a1e", "#2b0f45", "#3d0a1e", "#ffd9df"].map((c) => new THREE.Color(c));
+let renderer, scene, camera, mesh, atlas, ready = false; const bg = new THREE.Color(), ink = new THREE.Color();
+const GRID = 10, PHOTOS = 92; // posts.webp holds 92 photos, the last 8 cells are drawn below
+const R = rng(77), seed = Array.from({ length: N }, () => [R(), R(), R(), R()]), push = new Float32Array(N);
+
+async function makeAtlas(narrow) {
+  const W = 256, H = 320, k = (narrow ? 180 : 360) / W, c = document.createElement("canvas"); c.width = W * GRID * k; c.height = H * GRID * k;
+  const x = c.getContext("2d"); x.scale(k, k);
+  const [sheet] = await Promise.all([loadImage("/samples/pinkloud/posts.webp"), document.fonts.load('900 90px "Big Shoulders Display"')]);
+  x.drawImage(sheet, 0, 0, W * GRID, H * GRID);
+  const tile = (n, col, draw) => { const i = PHOTOS + n; x.save(); x.translate((i % GRID) * W, Math.floor(i / GRID) * H); x.fillStyle = col; x.fillRect(0, 0, W, H); draw(); x.restore(); };
+  const poster = (n, bg, fg, lines) => tile(n, bg, () => { x.fillStyle = fg; x.font = '900 92px "Big Shoulders Display"'; lines.forEach((l, k) => x.fillText(l, 20, 110 + k * 82)); });
+  tile(0, "#e2355f", () => { x.fillStyle = "#fff"; x.beginPath(); x.moveTo(128, 235); x.bezierCurveTo(10, 160, 50, 75, 128, 125); x.bezierCurveTo(206, 75, 246, 160, 128, 235); x.fill(); });
+  tile(1, "#ffc877", () => { x.fillStyle = "#3d0a1e"; x.beginPath(); x.moveTo(90, 95); x.lineTo(195, 160); x.lineTo(90, 225); x.fill(); });
+  tile(2, "#3d0a1e", () => { x.fillStyle = "#f7b9c6"; [[55, 190, 60], [108, 145, 105], [161, 90, 160]].forEach(([a, b, h]) => x.fillRect(a, b, 40, h)); });
+  tile(3, "#f7b9c6", () => { x.fillStyle = "#3d0a1e"; x.beginPath(); x.roundRect(45, 95, 166, 110, 30); x.moveTo(80, 200); x.lineTo(80, 245); x.lineTo(125, 200); x.fill(); x.fillStyle = "#f7b9c6"; [88, 128, 168].forEach((a) => { x.beginPath(); x.arc(a, 150, 10, 0, 7); x.fill(); }); });
+  poster(4, "#cbb8f3", "#2b0f45", ["SAY", "IT", "LOUD"]); poster(5, "#f3ece6", "#e2355f", ["NEW", "DROP", "FRI"]);
+  poster(6, "#e2355f", "#ffc877", ["DAY", "ONE"]); poster(7, "#2b0f45", "#cbb8f3", ["SOUND", "ON"]);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+async function init(S) {
+  renderer = makeRenderer(S.canvas); scene = new THREE.Scene(); scene.background = new THREE.Color(); scene.fog = new THREE.Fog("#fff", 16, 60);
+  camera = new THREE.PerspectiveCamera(40, 1, .1, 120);
+  atlas = await makeAtlas(S.narrow);
+  const w = .8, h = 1, r = .09, s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: false, curveSegments: 5 }); g.translate(0, 0, -.025);
+  const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, clamp(p.getX(i) / w + .5, .01, .99), clamp(p.getY(i) / h + .5, .01, .99));
+  // Copies of a picture sit at least nine tiles apart on the work wall, so no screen shows an obvious repeat.
+  const deck = Array.from({ length: GRID * GRID }, (_, i) => i); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  const off = new Float32Array(N * 2), cols = S.narrow ? 15 : 34;
+  for (let i = 0; i < N; i++) { const k = deck[(i % cols + Math.floor(i / cols) * 12) % deck.length]; off[i * 2] = (k % GRID) / GRID; off[i * 2 + 1] = 1 - (Math.floor(k / GRID) + 1) / GRID; }
+  g.setAttribute("aOff", new THREE.InstancedBufferAttribute(off, 2));
+  const m = new THREE.MeshLambertMaterial({ map: atlas });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aOff;").replace("#include <uv_vertex>", "#include <uv_vertex>\nvMapUv = vMapUv*.1 + aOff;"); };
+  mesh = new THREE.InstancedMesh(g, m, N); mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(mesh);
+  scene.add(new THREE.HemisphereLight("#fff", "#f0c0cc", 2.5)); const d = new THREE.DirectionalLight("#fff", 1.3); d.position.set(3, 6, 8); scene.add(d);
+  buildMark(); ready = true; resize(S);
+}
+let markPts = [], markStep = .02;
+function buildMark() {
+  let st = .2, pts = []; // pick a spacing that yields about N tiles
+  for (let k = 0; k < 40; k++) { pts = []; for (let y = .5; y > -.5; y -= st * .112) for (let x = -.55; x < .55; x += st * .09) if (inMark(MARK, x, y)) pts.push([x, y]); if (pts.length < N) st *= .96; else break; }
+  markPts = pts; markStep = st * .112;
+}
+/* formations: write into P (pos), Q (quat), returns scale */
+const O = new THREE.Object3D(), V = new THREE.Vector3(), AX = new THREE.Vector3();
+const F = [
+  // globe of posts
+  (i, S, P, Q) => {
+    const orbit = seed[i][1] < .1, k = (i + .5) / N, y = 1 - 2 * k, rad = Math.sqrt(1 - y * y), a = i * 2.39996 + S.t * .13 + S.p[0] * 1.2;
+    const big = orbit ? 1.35 + seed[i][0] * .7 : 1, r = (S.narrow ? 2.7 : 3.9) * big;
+    V.set(Math.cos(a) * rad, y, Math.sin(a) * rad); P.copy(V).multiplyScalar(r * (1 + push[i] * .3)); P.x += S.narrow ? .2 : 6.1; P.y += S.narrow ? 2.1 : .1;
+    O.position.set(0, 0, 0); O.up.set(0, 1, 0); O.lookAt(V); Q.copy(O.quaternion); return (S.narrow ? .46 : .47) * (1 + push[i] * 1.1);
+  },
+  // tunnel flight
+  (i, S, P, Q) => {
+    const a = seed[i][0] * TAU + S.t * .04, len = 64; let z = 10 - ((seed[i][1] * len + 1000 - S.p[1] * 46 - S.t * 1.2) % len); z = 10 - (((10 - z) % len) + len) % len;
+    const r = (S.narrow ? 3.6 : 7.4) + seed[i][2] * 3.2; P.set(Math.cos(a) * r, Math.sin(a) * r * .78, z);
+    O.position.set(0, 0, 0); V.set(-Math.cos(a) * .8, -Math.sin(a) * .8, .9); O.lookAt(V); Q.copy(O.quaternion); return 1.35;
+  },
+  // helix: seven turns, one per service
+  (i, S, P, Q) => {
+    const k = i / N, strand = i % 2, a = k * TAU * 7 + strand * Math.PI - S.p[2] * TAU * 2 + S.t * .12, y = (k - .5) * 26 + lerp(-8, 8, S.p[2]);
+    const r = (S.narrow ? 1.5 : 3.1) + (seed[i][0] - .5) * .9; P.set(Math.cos(a) * r + (S.narrow ? 2.1 : 4), y + (seed[i][1] - .5) * .8, Math.sin(a) * r);
+    O.position.set(0, 0, 0); V.set(Math.cos(a), .1, Math.sin(a)); O.lookAt(V); Q.copy(O.quaternion); return lerp(.75, 1.25, seed[i][2]);
+  },
+  // five rising columns
+  (i, S, P, Q) => {
+    const H = [3, 5, 8, 12, 16], tot = 44; let pick = (i * 44) % (tot * 100) / 100, col = 0, acc = 0; const u = (i + .5) / N * tot; while (col < 4 && u > acc + H[col]) acc += H[col++];
+    const inCol = (u - acc) / H[col], per = Math.max(1, Math.round(N * H[col] / tot)), idx = Math.floor(inCol * per), lay = 10, row = Math.floor(idx / lay), rows = Math.ceil(per / lay), s = idx % lay;
+    const grow = smooth(clamp(S.p[3] * 6.2 - col + .25)), w = S.narrow ? .82 : 1.5, hh = (H[col] / 16) * (S.narrow ? 4.8 : 8.6);
+    const x0 = S.narrow ? -1.65 : .2; P.set(x0 + col * w + ((s % 5) - 2) * w * .17, -4.2 + (S.narrow ? 3.1 : 0) + (row / rows) * hh * (.08 + .92 * grow), (s > 4 ? -.3 : .3));
+    Q.setFromAxisAngle(AX.set(0, 1, 0), s > 4 ? Math.PI : 0); return (S.narrow ? .17 : .3) * (.5 + .5 * grow);
+  },
+  // cloth wall of work
+  (i, S, P, Q) => {
+    const cols = S.narrow ? 15 : 34, x = i % cols, y = Math.floor(i / cols), rows = Math.ceil(N / cols);
+    const px = (x - (cols - 1) / 2) * 1.0 - (S.p[4] - .5) * 9, py = (y - (rows - 1) / 2) * 1.22, wv = Math.sin(px * .42 + S.t * .8) * .9 + Math.cos(py * .5 + S.t * .6 + px * .2) * .7;
+    P.set(px, py, wv - 2 + push[i] * 2.4); O.position.set(0, 0, 0); V.set(-Math.cos(px * .42 + S.t * .8) * .35, 0, 1); O.lookAt(V); Q.copy(O.quaternion); return 1.06 * (1 + push[i] * .6);
+  },
+  // the mark
+  (i, S, P, Q) => {
+    const m = markPts[Math.floor((i / N) * markPts.length)], sz = S.narrow ? 4.2 : 7; P.set(m[0] * sz + (S.narrow ? 0 : 3.2), m[1] * sz + (S.narrow ? 1.4 : .5), Math.sin(S.t * .9 + m[0] * 7) * .25 + push[i] * 1.6);
+    Q.setFromAxisAngle(AX.set(0, 1, 0), S.mouse.x * .5 + Math.sin(S.t * .7 + m[1] * 4) * .18); return markStep * sz * .95 * (1 + push[i] * 2);
+  },
+];
+const CAM = [[0, 0, 15, 0, 0, 0], [0, 0, 12, 0, 0, -10], [0, .5, 14, 0, 0, 0], [-1.5, 0, 15, .4, 0, 0], [0, 0, 11, 0, 0, 0], [0, 0, 13, 0, 0, 0]];
+const A = new THREE.Vector3(), B = new THREE.Vector3(), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), M = new THREE.Matrix4(), SC = new THREE.Vector3(), pr = new THREE.Vector3(), vp = new THREE.Matrix4();
+// one movement per scene change: [start delay 0-1, path]
+const MOVE = [
+  [(i) => seed[i][0], (i, a, P) => { P.x += a * (seed[i][1] - .5) * 7; P.y += a * (seed[i][2] - .5) * 7; P.z += a * 3; }], // globe bursts open
+  [(i) => i / N, (i, a, P) => { const c = Math.cos(a * 1.6), s = Math.sin(a * 1.6), x = P.x; P.x = x * c - P.y * s; P.y = x * s + P.y * c; }], // tunnel twists shut
+  [(i) => 1 - i / N, (i, a, P) => { P.y += a * (5 + seed[i][1] * 4); }], // posts rain into columns
+  [(i) => (i % 34) / 34, (i, a, P) => { P.z += a * 6; P.y += a * 1.5; }], // columns sweep across into the wall
+  [(i) => Math.abs((i / N) * 2 - 1), (i, a, P) => { P.x *= 1 - a * .55; P.y *= 1 - a * .55; P.z -= a * 8; }], // wall gathers into the heart
+];
+function frame(S) {
+  if (!renderer) { renderer = 1; init(S); }
+  if (!ready) return;
+  const i0 = Math.min(5, Math.floor(S.stage)), i1 = Math.min(5, i0 + 1), f = S.stage - i0;
+  atColor(BG, S.stage, bg); atColor(INK, S.stage, ink); scene.background.copy(bg); scene.fog.color.copy(bg); const tw = Math.max(0, 1 - Math.abs(S.stage - 1)); scene.fog.near = lerp(16, 9, tw); scene.fog.far = lerp(60, 36, tw);
+  const st = document.documentElement.style; st.setProperty("--bg", "#" + bg.getHexString()); st.setProperty("--ink", "#" + ink.getHexString());
+  const c = at(CAM, S.stage); camera.position.set(c[0] + S.mouse.x * .9, c[1] + S.mouse.y * .6, c[2] + (S.narrow ? 2 : 0)); camera.lookAt(c[3], c[4], c[5]); camera.rotateZ(Math.sin(f * Math.PI) * [.12, -.2, 0, .05, 0, 0][i0]);
+  camera.updateMatrixWorld(); vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  for (let i = 0; i < N; i++) {
+    let s = F[i0](i, S, A, QA);
+    if (f > 0.001) {
+      const [delay, path] = MOVE[i0], sb = F[i1](i, S, B, QB), k = smooth(clamp(f * 1.7 - delay(i) * .7));
+      A.lerp(B, k); path(i, Math.sin(k * Math.PI), A); QA.slerp(QB, k); s = lerp(s, sb, k);
+    }
+    pr.copy(A).applyMatrix4(vp); const dx = (pr.x - S.mouse.x) * camera.aspect, dy = pr.y - S.mouse.y, hit = S.moved && pr.z < 1 ? Math.exp(-(dx * dx + dy * dy) * 16) : 0;
+    push[i] = damp(push[i], hit, 6, S.dt);
+    mesh.setMatrixAt(i, M.compose(A, QA, SC.setScalar(s)));
+  }
+  mesh.instanceMatrix.needsUpdate = true; renderer.render(scene, camera);
+}
+function resize(S) { if (!ready) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+boot({ brand: "Pinkloud", mark: MARK, frame, resize, nav: ["About", "Services", "Process", "Work"], cta: "Start a project",
+  mail: "hello@pinkloud.example", foot: "Open for new brands",
+  copy: {
+    hero: "Make the\npost they\nstop on", lead: "Pinkloud plans, shoots and posts for brands that are tired of being scrolled past.",
+    about: "Small team\nbig noise", aboutLead: "The people who write your strategy also shoot it, edit it and answer the comments.",
+    services: "One team for\nevery channel", process: "From idea\nto posted", work: "Made to\nstop thumbs", contact: "Let's get\nloud" },
+  // one per turn of the helix
+  services: [
+    ["Brand identity", "Logo, colour and type that still read at thumbnail size."],
+    ["Websites", "Fast pages that pick up where the post left off."],
+    ["Social media", "A monthly calendar, daily posting and real replies."],
+    ["Reels and motion", "Shot, cut and captioned for sound on or off."],
+    ["Paid ads", "Several hooks tested, then budget behind the winner."],
+    ["Launches", "One idea carried across every channel in the same week."],
+    ["Reporting", "One page a month: what worked, what stops, what is next."],
+  ],
+  // one per rising column
+  process: [
+    ["Listen", "We read your comments before we write your captions."],
+    ["Plan", "A month of ideas on one board, agreed before we shoot."],
+    ["Make", "Two shoot days fill the whole calendar."],
+    ["Post", "Published when your audience is awake."],
+    ["Repeat", "Keep what people saved. Drop what they skipped."],
+  ],
+  tags: ["Cafes and food", "Homes and interiors", "Fashion", "Wellness", "Travel"] });
+</script></body></html>

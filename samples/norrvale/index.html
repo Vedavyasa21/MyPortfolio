@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Norrvale | Homes and offices</title>
+<meta name="description" content="Concept website for Norrvale, a made-up property developer.">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="%2312876c"><path d="M16 3 31 17H27V29H19V20H13V29H5V17H1Z"/></svg>'>
+<link rel="stylesheet" href="/samples/core.css">
+<style>
+:root{--bg:#cfe3ea;--ink:#0c2f33;--body:Jost,sans-serif;--disp:Jost,sans-serif;--r:8px}
+body{font-size:1.05rem}
+h1,h2{font-weight:400;letter-spacing:-.04em;line-height:.98}
+h1{font-size:clamp(3rem,7.2vw,8.2rem)}
+h2{font-size:clamp(2.4rem,5vw,5.4rem)}
+.lead{max-width:24rem;font-size:1.25rem;line-height:1.45}
+.hero .pin{display:flex;flex-direction:column;gap:1.5rem;padding-top:clamp(6.5rem,17vh,11rem)}
+.about .pin{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.3rem;padding-top:15vh}
+.services .pin{display:flex;flex-direction:column;justify-content:space-between}
+.services .steps,.process .steps{position:relative;height:12.5rem;width:min(100%,27rem)}
+.step{position:absolute;inset:0;opacity:0;transform:translateY(24px);transition:.5s;background:color-mix(in srgb,var(--bg) 86%,transparent);border-radius:14px;padding:1.5rem 1.6rem}
+.process .steps{height:9.5rem}
+.step.is{opacity:1;transform:none}.step.was{transform:translateY(-24px)}
+.step .spec{margin-top:.8rem;font-size:.95rem;font-weight:500}
+.step h3{font-size:1.9rem;font-weight:500;letter-spacing:-.025em;margin-bottom:.4rem;line-height:1.1}
+.step p{font-size:1.1rem;line-height:1.4}
+.process .pin{display:flex;flex-direction:column;justify-content:space-between}
+.work .pin{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding-top:14vh;padding-bottom:2.5rem}
+.ind{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;width:min(100%,68rem);text-align:left;font-size:1.05rem}
+.ind img{display:block;width:100%;height:clamp(6rem,21vh,12rem);object-fit:cover;border-radius:8px;margin-bottom:.45rem}
+.ind li{background:var(--bg);padding:.45rem .45rem .5rem;border-radius:12px}
+.contact .pin{display:flex;flex-direction:column;justify-content:center;gap:1.1rem}
+.mail{font-size:clamp(1.2rem,1.9vw,1.8rem);width:fit-content;border-bottom:1px solid currentColor}
+@media(max-width:799px){.ind{grid-template-columns:1fr 1fr;gap:.7rem}.ind img{height:13vh}.contact .pin{justify-content:flex-end}}
+</style>
+<script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
+</head><body>
+<script type="module">
+import { THREE, boot, makeRenderer, at, atColor, clamp, lerp, smooth, damp, inMark, rng } from "/samples/core.js";
+const MARK = [ // a house with an open door
+  [[475, 0], [950, 420], [0, 420]], [[130, 420], [370, 420], [370, 900], [130, 900]],
+  [[580, 420], [820, 420], [820, 900], [580, 900]], [[370, 420], [580, 420], [580, 560], [370, 560]],
+];
+const G = 48, C = (l) => l.map((c) => new THREE.Color(c));
+const SKY = C(["#cfe3ea", "#dfeceb", "#e9ecdc", "#f6e6c6", "#174650", "#123842"]);
+const SUN = C(["#fff3dc", "#ffffff", "#fff0cf", "#ffe0ac", "#7fb8c4", "#5f9aa8"]);
+const INK = C(["#0c2f33", "#0c2f33", "#0c2f33", "#0c2f33", "#fdf3dc", "#fdf3dc"]);
+//  sunX sunY sunZ  sunI  hemiI night
+const LIGHT = [[-16, 13, 12, 3.2, 1.5, 0], [10, 26, 10, 3, 1.7, 0], [20, 16, 8, 3.1, 1.4, 0], [24, 11, 6, 3.4, 1.6, .04], [14, 12, 16, 1.5, 1.5, 1], [4, 24, 6, 1.1, 1.1, 1]];
+const CAMW = [[20, 15, 31, -4, 7.6, 0], [-.5, 2.4, 25, -.5, 7.2, -10], [20, 12, 22, 1, 2.4, 0], [5, 10, 37, -2, 4, 0], [0, 9, 50, 0, 12.5, 0], [-9.5, 58, 7, -9.5, 0, .6]];
+const CAMT = [[26, 22, 34, 0, 7, 0], [-.5, 1.7, 23, -.5, 4.3, -10], [22, 16, 26, 0, 1, 0], [5, 12, 50, 0, 3, 0], [0, 10, 58, 0, 17, 0], [0, 100, 10, 0, 0, 9]];
+let renderer, scene, camera, mesh, sun, hemi, ground, cars, carD = [], uni = { uNight: { value: 0 }, uTime: { value: 0 } }, beam;
+const cells = [], R = rng(41), sky = new THREE.Color(), ink = new THREE.Color(), hit = new THREE.Vector3(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const isRoad = (i) => i % 6 === 5;
+const TOWERS = [[-9, 5], [-3, -3], [3, 7], [9, -1], [-5, 11], [5, -9], [11, 9]];
+
+function init(S) {
+  renderer = makeRenderer(S.canvas); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+  scene = new THREE.Scene(); scene.background = new THREE.Color(); scene.fog = new THREE.Fog("#fff", 34, 92);
+  camera = new THREE.PerspectiveCamera(34, 1, .1, 200);
+  for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) {
+    const x = i - G / 2 + .5, z = j - G / 2 + .5, road = isRoad(i) || isRoad(j), r = R(), d = Math.hypot(x, z) / G, mk = inMark(MARK, x / 25, -z / 25);
+    cells.push({ x, z, road, r, r2: R(), d, mk, near: TOWERS.findIndex(([a, b]) => Math.abs(x - a) < 1.2 && Math.abs(z - b) < 1.2), band: clamp(Math.floor((x + 15) / 6), -1, 5), h: .1, a: 0 });
+  }
+  const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, .5, 0);
+  const m = new THREE.MeshStandardMaterial({ roughness: .78, metalness: 0, emissive: "#000" });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, uni);
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vW; varying vec3 vN2; varying float vTop;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvW=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz; vN2=normal; vTop=position.y;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+      varying vec3 vW; varying vec3 vN2; varying float vTop; uniform float uNight; uniform float uTime;
+      float hh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}`)
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      float side=step(abs(vN2.y),.5); float u=abs(vN2.x)>.5?vW.z:vW.x; vec2 gr=vec2(u*5.,vW.y*4.); vec2 ff=fract(gr);
+      float win=step(.22,ff.x)*step(ff.x,.78)*step(.25,ff.y)*step(ff.y,.78)*side;
+      float on=step(.62,hh(vec3(floor(gr),floor(vW.x)+floor(vW.z)*7.)+.5));
+      diffuseColor.rgb*=1.-.16*win*(1.-uNight);
+      totalEmissiveRadiance+=diffuseColor.rgb*smoothstep(.12,.6,diffuseColor.r-diffuseColor.b)*uNight*.95;
+      totalEmissiveRadiance+=mix(vec3(1.,.66,.3),vec3(1.,.84,.58),hh(floor(vW.xzx)))*win*on*uNight*1.15;
+      diffuseColor.rgb*=mix(.72,1.,smoothstep(0.,1.4,vW.y));`);
+  };
+  mesh = new THREE.InstancedMesh(g, m, cells.length); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
+  for (let i = 0; i < cells.length; i++) mesh.setColorAt(i, new THREE.Color("#fff"));
+  ground = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshStandardMaterial({ roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  sun = new THREE.DirectionalLight("#fff", 3); sun.castShadow = true; sun.shadow.mapSize.setScalar(S.narrow ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 110 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; scene.add(sun);
+  hemi = new THREE.HemisphereLight("#fff", "#b5c7c2", 1.4); scene.add(hemi);
+  beam = new THREE.PointLight("#ffc56b", 0, 14, 1.4); scene.add(beam);
+  const n = 220, p = new Float32Array(n * 3), c = new Float32Array(n * 3); const roads = []; for (let i = 5; i < G; i += 6) roads.push(i - G / 2 + .5);
+  for (let i = 0; i < n; i++) { const dir = R() > .5 ? 1 : -1; carD.push({ ax: R() > .5, l: roads[Math.floor(R() * roads.length)] + dir * .2, s: dir * (1 + R() * 2.4), o: R() * G }); new THREE.Color(dir > 0 ? "#fff2d8" : "#ff5a3c").toArray(c, i * 3); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.BufferAttribute(p, 3)); cg.setAttribute("color", new THREE.BufferAttribute(c, 3));
+  cars = new THREE.Points(cg, new THREE.PointsMaterial({ size: .2, vertexColors: true, transparent: true, toneMapped: false })); cars.frustumCulled = false; scene.add(cars);
+  resize(S);
+}
+const clay = new THREE.Color("#f7f6f1"), jade = new THREE.Color("#12876c"), pine = new THREE.Color("#0b5a52"), glow = new THREE.Color("#ffbe4a"), col = new THREE.Color();
+const base = (c) => c.road ? 0 : (.35 + c.r * c.r * 2.6) * (1.15 - c.d * .9);
+function target(c, k, S) { // [height, accent]
+  if (c.road && !(k === 5 && c.mk)) return [0, 0];
+  const b = base(c);
+  switch (k) {
+    case 0: return [b * .55 + c.a * (2.6 + c.r * 5), c.a * (.35 + c.r2 * .65)];
+    case 1: if (Math.abs(c.x + .5) < 3.2) return [.02, 0]; return [b * 1.1 + c.r * 3 + c.a * 2, c.r2 > .9 ? .8 : c.a];
+    case 2: { const act = Math.min(6, Math.floor(S.p[2] * 7)), on = c.near === act, was = c.near >= 0 && c.near < act; return [on ? 7.5 + c.r * 2 : was ? 3.6 + c.r : b * .6 + c.a * 1.6, on ? 1 : was ? .5 : c.a * .4]; }
+    case 3: { const g = c.band < 0 || c.band > 4 ? 0 : smooth(clamp(S.p[3] * 5.6 - c.band + .3)); const deep = Math.abs(c.z) < 9 ? 1 : .18; return [b * .5 + g * deep * (c.band + 1) * (1.15 + c.r * .75), g * deep * (c.r2 * .5 + .25)]; }
+    case 4: return [b * 1.2 + Math.pow(c.r, 2.2) * 9 * (1.05 - c.d) + c.a * 2.5, c.r2 > .86 ? .7 : c.a];
+    default: return [c.mk ? 2.2 + c.r * 1.1 + Math.sin(S.t * 1.6 + c.x * .4 + c.z * .3) * .25 + c.a * 1.5 : b * .28 + c.a, c.mk ? 1 : c.a * .5];
+  }
+}
+const M = new THREE.Matrix4();
+function frame(S) {
+  if (!renderer) init(S);
+  const { stage, t } = S, i0 = Math.min(5, Math.floor(stage)), i1 = Math.min(5, i0 + 1), f = stage - i0;
+  atColor(SKY, stage, sky); atColor(INK, stage, ink); scene.background.copy(sky); scene.fog.color.copy(sky); const ff = smooth(clamp(stage - 4)); scene.fog.near = lerp(34, 120, ff); scene.fog.far = lerp(92, 260, ff);
+  const st = document.documentElement.style; st.setProperty("--bg", "#" + sky.getHexString()); st.setProperty("--ink", "#" + ink.getHexString());
+  const L = at(LIGHT, stage); sun.position.set(L[0], L[1], L[2]).multiplyScalar(1.6); sun.intensity = L[3]; hemi.intensity = L[4]; uni.uNight.value = L[5]; uni.uTime.value = t; atColor(SUN, stage, sun.color); hemi.color.copy(sky).lerp(clay, .5 * (1 - L[5]));
+  ground.material.color.copy(sky).multiplyScalar(lerp(.93, .85, L[5])); ground.material.emissive.copy(sky).multiplyScalar(L[5] * .55);
+  const k = at(S.narrow ? CAMT : CAMW, stage), w = (n) => Math.max(0, 1 - Math.abs(stage - n));
+  const orb = (S.p[2] - .5) * .9 * w(2) + (S.p[0] * .25 + Math.sin(t * .15) * .06) * w(0) + (S.p[4] - .5) * .5 * w(4), cs = Math.cos(orb), sn = Math.sin(orb);
+  camera.position.set(k[0] * cs + k[2] * sn + S.mouse.x * .8, k[1] + S.mouse.y * .4, k[2] * cs - k[0] * sn - S.p[1] * 16 * w(1)); camera.lookAt(k[3], k[4], k[5] - S.p[1] * 16 * w(1));
+  // attention: your cursor, or a slow wandering gaze before you move
+  if (S.moved) { ray.setFromCamera(S.mouse, camera); if (!ray.ray.intersectPlane(plane, hit)) hit.set(0, 0, -90); }
+  else hit.set(5 + Math.sin(t * .5) * 7, 0, 3 + Math.cos(t * .37) * 7);
+  beam.position.set(hit.x, 5, hit.z); beam.intensity = damp(beam.intensity, 14 + 34 * L[5], 3, S.dt);
+  const acc = clay.clone();
+  for (let i = 0; i < cells.length; i++) {
+    const c = cells[i], dx = c.x - hit.x, dz = c.z - hit.z, at2 = Math.exp(-(dx * dx + dz * dz) / 9);
+    c.a = damp(c.a, at2, at2 > c.a ? 5 : .75, S.dt);
+    let [h, a] = target(c, i0, S);
+    if (f > .001) { const [h2, a2] = target(c, i1, S), e = smooth(clamp(f * 1.5 - c.d * .7)); h = lerp(h, h2, e); a = lerp(a, a2, e); }
+    c.h = damp(c.h, h, 4.5, S.dt); c.ac = damp(c.ac || 0, a, 5, S.dt);
+    const wd = c.road ? (c.mk ? .86 * smooth(stage - 4) + .0001 : .0001) : .86; M.makeScale(wd, Math.max(.02, c.h), wd).setPosition(c.x, 0, c.z); mesh.setMatrixAt(i, M);
+    col.copy(clay).multiplyScalar(lerp(1, .94, c.r2)); if (L[5] > 0) col.lerp(acc.set("#2a6470"), L[5] * .85); col.lerp(c.r2 > .55 ? jade : pine, c.ac * (1 - L[5] * .4)); if (L[5] > 0) col.lerp(glow, c.ac * L[5] * .95);
+    mesh.setColorAt(i, col);
+  }
+  mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+  const cp = cars.geometry.attributes.position; carD.forEach((c, i) => { const u = ((((c.o + c.s * t) % G) + G) % G) - G / 2; cp.setXYZ(i, c.ax ? u : c.l, .12, c.ax ? c.l : u); }); cp.needsUpdate = true; cars.material.opacity = lerp(.35, 1, L[5]);
+  renderer.render(scene, camera);
+}
+function resize(S) { if (!renderer) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+const photo = (f, t) => `<img src="/samples/norrvale/${f}.jpg" alt="">${t}`;
+boot({ brand: "Norrvale", mark: MARK, frame, resize, nav: ["About", "Addresses", "Buying", "Spaces"], cta: "Book a visit",
+  mail: "visit@norrvale.example", foot: "Sales gallery open daily, 10 to 6",
+  copy: {
+    hero: "Find your\nplace in\nthe skyline.", lead: "Homes and offices in the middle of the city, close to the things you do every day.",
+    about: "We build the street,\nnot just the tower.", aboutLead: "Shops at the ground floor, trees on the pavement and homes above. Every Norrvale address starts with the walk to the front door.",
+    services: "Seven addresses,\none city.", process: "From first visit\nto front door.", work: "Come home\nto the lights.", contact: "See it from\nthe top floor." },
+  // one per tower in the 3D scene
+  services: [
+    ["Fern Court", "Family homes around a shared garden courtyard.", "2 and 3 bed, ready to move in"],
+    ["The Alder", "Corner apartments with light from two sides.", "1 to 3 bed, ready to move in"],
+    ["Harbour Nine", "Nine floors, one home on each, facing the water.", "4 bed, two homes left"],
+    ["Glasswright House", "Offices with terraces on every third floor.", "Whole floors, leasing now"],
+    ["Marlow Steps", "Duplexes that climb the hill, each with its own door.", "3 bed duplex, under construction"],
+    ["Copperline", "Compact studios above the station.", "Studio and 1 bed, under construction"],
+    ["Norrvale Tower", "The tallest of the seven, with a public garden on the roof.", "2 to 5 bed, opening soon"],
+  ],
+  // one per rising band
+  process: [
+    ["Visit", "Walk the building and the street with someone who knows both."],
+    ["Choose", "Compare floors, views and layouts side by side."],
+    ["Reserve", "Hold your home while the paperwork is checked."],
+    ["Finish", "Pick floors, kitchens and colours from three palettes."],
+    ["Move in", "Collect the keys. We stay on call for the first year."],
+  ],
+  tags: [photo("villa", "Houses"), photo("apartment", "Apartments"), photo("office", "Offices"), photo("stair", "Shared spaces")] });
+</script></body></html>

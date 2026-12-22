@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasupuleti Veda Vyasa — Embedded Systems · Research · AI Agents</title>
+<meta name="description" content="Pasupuleti Veda Vyasa — ECE student at KL University. Embedded systems, multicore SoC research and Scout, an open-source AI desktop agent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#eef0f3;--ink:#0f1014;--mute:#7a7d86;--blue:#2b3bff;--dark:#141518;--line:rgba(15,16,20,.12);--f:'Inter Tight',system-ui,sans-serif;--m:'DM Mono',ui-monospace,monospace;--pad:clamp(1.2rem,4vw,4rem)}
+html{background:var(--bg);overflow-x:clip}
+body{color:var(--ink);font-family:var(--f);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--blue);color:#fff}
+#gl{position:fixed;left:0;top:0;width:100%;height:100vh;z-index:0;display:block;touch-action:pan-y;will-change:transform}
+body.grab #gl{cursor:grab}body.dragging #gl{cursor:grabbing}
+main{position:relative;z-index:1}
+.mono{font-family:var(--m);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.solid{background:var(--bg);position:relative}
+
+/* preloader */
+#pre{position:fixed;inset:0;z-index:100;background:var(--dark);color:#fff;display:grid;place-items:center;transition:transform 1s cubic-bezier(.76,0,.24,1)}
+#pre::after{content:'';position:absolute;left:-10%;right:-10%;top:100%;height:18vh;background:var(--dark);border-radius:0 0 50% 50%;transition:height 1s cubic-bezier(.76,0,.24,1)}
+#pre.done{transform:translateY(-118%)}#pre.done::after{height:0}
+#pre p{font-size:clamp(2rem,5vw,3.4rem);font-weight:500;display:flex;align-items:center;gap:.9rem}
+#pre p i{width:12px;height:12px;border-radius:50%;background:#fff}
+
+/* header */
+.hd{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:1.8rem var(--pad);font-weight:500}
+.logo{display:flex;align-items:center;gap:.4rem;overflow:hidden}
+.logo .c{display:inline-block;transition:transform .6s cubic-bezier(.76,0,.24,1)}
+.logo:hover .c{transform:rotate(360deg)}
+.logo .t{position:relative;display:inline-flex;overflow:hidden;white-space:nowrap}
+.logo .t span{transition:transform .5s cubic-bezier(.76,0,.24,1)}
+.logo .t span+span{position:absolute;left:0;top:0;transform:translateY(110%)}
+.logo:hover .t span:first-child{transform:translateY(-110%)}.logo:hover .t span+span{transform:none}
+.hd nav{display:flex;gap:2rem}
+.hd nav a{position:relative;padding:.3rem 0}
+.hd nav a::after{content:'';position:absolute;left:50%;bottom:-.5rem;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .3s}
+.hd nav a:hover::after{transform:scale(1)}
+.burger{position:fixed;top:1.5rem;right:var(--pad);z-index:60;width:64px;height:64px;border-radius:50%;background:var(--dark);border:0;cursor:pointer;display:grid;place-items:center;transform:scale(0);transition:transform .4s cubic-bezier(.76,0,.24,1),background .3s}
+.burger.on{transform:scale(1)}.burger:hover{background:var(--blue)}
+.burger i,.burger i::before{display:block;width:22px;height:1.5px;background:#fff;position:relative;transition:transform .3s}
+.burger i::before{content:'';position:absolute;top:7px}
+.burger i{top:-3px}
+.open .burger i{transform:translateY(3px) rotate(45deg)}.open .burger i::before{transform:translateY(-7px) rotate(-90deg)}
+.menu{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:55;background:var(--dark);color:#fff;padding:7rem 3.5rem 3rem;display:flex;flex-direction:column;justify-content:space-between;transform:translateX(105%);transition:transform .8s cubic-bezier(.76,0,.24,1)}
+.open .menu{transform:none}
+.menu .mono{color:#8b8e96;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:1.2rem;margin-bottom:1.6rem;display:block}
+.menu nav a{display:block;font-size:clamp(2.4rem,5vw,3.6rem);font-weight:400;letter-spacing:-.03em;line-height:1.25;transition:transform .4s}
+.menu nav a:hover{transform:translateX(.6rem)}
+.menu .soc{display:flex;gap:1.4rem;font-size:.9rem}
+
+/* hero */
+.hero{position:relative;height:100vh;overflow:hidden;color:var(--ink);pointer-events:none}
+.h-top{position:absolute;top:30vh;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 var(--pad)}
+.loc{display:flex;align-items:center;gap:2.2rem;background:var(--dark);color:#fff;border-radius:0 99px 99px 0;padding:1.4rem 1.4rem 1.4rem 2rem;margin-left:calc(var(--pad)*-1);font-size:.95rem;line-height:1.3}
+.globe{width:58px;height:58px;border-radius:50%;background:#2a2c31;display:grid;place-items:center;overflow:hidden}
+.globe svg{width:30px;height:30px;animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.role{font-size:clamp(1.3rem,2.2vw,2rem);line-height:1.2;font-weight:400}
+.role svg{width:18px;height:18px;margin-bottom:1.6rem;display:block}
+.name{position:absolute;bottom:4vh;left:0;white-space:nowrap;font-size:clamp(5rem,15vw,15rem);font-weight:500;letter-spacing:-.04em;line-height:1;pointer-events:none}
+.name .tr{display:inline-flex;will-change:transform}
+.name span{padding-right:.35em}
+
+/* about */
+#about{padding:clamp(6rem,14vw,11rem) var(--pad) clamp(5rem,10vw,8rem)}
+.ab-grid{display:grid;grid-template-columns:2.2fr 1fr;gap:clamp(2rem,6vw,7rem);align-items:start}
+.statement{font-size:clamp(1.8rem,3.4vw,3rem);line-height:1.25;letter-spacing:-.025em;font-weight:400}
+.statement .w{opacity:.15;transition:opacity .2s}
+.ab-side p{color:#3b3d44;font-size:1rem}
+.circle{position:relative;display:inline-grid;place-items:center;width:clamp(150px,13vw,190px);aspect-ratio:1;border-radius:50%;background:var(--dark);color:#fff;font-weight:500;overflow:hidden;cursor:pointer;will-change:transform}
+.circle::before{content:'';position:absolute;inset:0;background:var(--blue);border-radius:50%;transform:translateY(102%) scale(1.2);transition:transform .6s cubic-bezier(.76,0,.24,1)}
+.circle:hover::before{transform:none}
+.circle span{position:relative}
+.circle.blue{background:var(--blue)}.circle.blue::before{background:#4f5dff}
+.me{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:clamp(2rem,5vw,6rem);margin-top:clamp(4rem,9vw,8rem);align-items:end}
+.me .pic{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:#d9dce2}
+.me .pic img{width:100%;height:115%;object-fit:cover;object-position:center top;will-change:transform}
+.spec{border-top:1px solid var(--line)}
+.spec div{display:grid;grid-template-columns:10rem 1fr;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
+.spec dd{font-size:1.05rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.6rem}
+.pills span{border:1px solid var(--line);border-radius:99px;padding:.5rem 1rem;font-size:.88rem}
+.pills.b span{border-color:var(--blue);color:var(--blue)}
+
+/* scout */
+#scout{position:relative;height:320vh;color:#fff;background:var(--dark)}
+.sc-art{position:absolute;right:var(--pad);top:clamp(6rem,14vh,9rem);width:min(40vw,520px);aspect-ratio:10/7;color:#fff;--acc:#7c86ff;opacity:.95}
+.sc-art svg{stroke-width:1.4}
+.sc-in{position:sticky;top:0;height:100vh;padding:clamp(6rem,12vh,8rem) var(--pad) clamp(2rem,5vh,3.5rem);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.sc-in .mono{color:#9ea2ad}
+.sc-title{font-size:clamp(5rem,16vw,15rem);font-weight:500;letter-spacing:-.06em;line-height:.85}
+.sc-lead{max-width:30rem;font-size:clamp(1rem,1.4vw,1.2rem);color:#c9ccd4;margin-top:1.4rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(1rem,2vw,2rem)}
+.step{border-top:1px solid rgba(255,255,255,.18);padding-top:1rem;opacity:.35;transition:opacity .5s}
+.step.on{opacity:1}
+.step .bar{height:2px;background:var(--blue);margin-top:-1rem;margin-bottom:1rem;transform-origin:left;transform:scaleX(0)}
+.step b{display:block;font-size:clamp(1.3rem,2vw,1.8rem);font-weight:500;letter-spacing:-.02em}
+.step p{font-size:.88rem;color:#a9adb7;margin-top:.3rem}
+.sc-tech{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.2rem}
+.sc-tech span{font-family:var(--m);font-size:.7rem;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:.3rem .7rem;color:#dfe1e6}
+
+/* work list */
+#work{padding:clamp(6rem,12vw,10rem) var(--pad)}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;margin-bottom:clamp(2.5rem,5vw,4rem)}
+.sec-h h2{font-size:clamp(3rem,8vw,7.5rem);font-weight:500;letter-spacing:-.05em;line-height:.9}
+.sec-h p{max-width:26rem;color:var(--mute)}
+.list-h{display:grid;grid-template-columns:1fr 14rem 13rem 3rem;gap:1rem;padding:0 0 1rem}
+.row{border-top:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row-h{display:grid;grid-template-columns:1fr 14rem 13rem 3rem;gap:1rem;align-items:center;padding:clamp(1.6rem,3.4vw,3rem) 0;transition:opacity .4s,padding .5s}
+.row-h h3{font-size:clamp(2rem,4.6vw,4.4rem);font-weight:400;letter-spacing:-.04em;line-height:1;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.row-h .ar{font-size:1.4rem;transition:transform .5s}
+.row-h .st{font-size:.85rem}
+.list:hover .row:not(:hover) .row-h{opacity:.3}
+.row:hover .row-h h3{transform:translateX(-.6rem)}
+.row.open .row-h .ar{transform:rotate(45deg)}
+.row-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.76,0,.24,1)}
+.row.open .row-b{grid-template-rows:1fr}
+.row-b>div{overflow:hidden}
+.row-in{display:grid;grid-template-columns:240px 1fr 1fr;gap:2rem;padding:0 0 2.6rem}
+.row-in p{color:#3b3d44}
+.row-in ul{list-style:none}
+.row-in li{padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.peek{position:fixed;left:0;top:0;z-index:30;width:380px;height:280px;border-radius:6px;overflow:hidden;pointer-events:none;transform:translate(-50%,-50%) scale(0);transition:transform .45s cubic-bezier(.76,0,.24,1)}
+.peek.on{transform:translate(-50%,-50%) scale(1)}
+.peek .cv{position:absolute;inset:0;padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;transition:background .4s}
+.peek .cv .ill{flex:1;min-height:0;margin:-.4rem 0 .6rem}
+.peek .cv b{font-size:1.5rem;font-weight:500;letter-spacing:-.03em;line-height:1}
+.peek .cv .n{position:absolute;right:1rem;bottom:-1.6rem;font-size:9rem;font-weight:600;letter-spacing:-.06em;opacity:.14;line-height:1}
+.peek .cv .tg{display:flex;flex-wrap:wrap;gap:.3rem}
+.peek .cv .tg span{font-family:var(--m);font-size:.64rem;padding:.25rem .55rem;border-radius:99px;border:1px solid currentColor;opacity:.8}
+.peek .vw{position:absolute;right:1.2rem;top:1.2rem;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:.75rem;font-weight:600}
+
+/* line illustrations */
+.ill svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ill .a{stroke:var(--acc)}.ill .f{fill:currentColor;stroke:none}.ill .f.a{fill:var(--acc)}.ill .dim{opacity:.35}
+.ill .blink,.ill .bob,.ill .rise,.ill .ping,.ill .beat,.ill .led,.ill .grow{transform-box:fill-box;transform-origin:center}
+.ill .blink{animation:blink 3.6s infinite}@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.ill .bob{animation:bob 1.2s infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.ill .rise{animation:rise 3.2s infinite;opacity:0}@keyframes rise{0%{transform:translateY(10px);opacity:0}25%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+.ill .ping{animation:ping 1.8s infinite}@keyframes ping{to{transform:scale(2.6);opacity:0}}
+.ill .beat{animation:beat 1.6s infinite}@keyframes beat{0%,50%,100%{transform:scale(1)}12%{transform:scale(1.14)}26%{transform:scale(1.06)}}
+.ill .led{animation:led 1.4s steps(2) infinite}@keyframes led{50%{opacity:.2}}
+.ill .flow{stroke-dasharray:4 6;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
+.ill .grow{transform-origin:left;animation:grow 2.8s cubic-bezier(.6,0,.2,1) infinite}@keyframes grow{0%{transform:scaleX(0)}40%,85%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.tile{border-radius:6px;aspect-ratio:10/7;padding:1.2rem;align-self:start}
+
+/* research */
+#research{padding:0 var(--pad) clamp(6rem,12vw,10rem)}
+.rs{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(2rem,6vw,6rem);align-items:start}
+.rs h3{font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:400;letter-spacing:-.03em;line-height:1.15;margin:1rem 0}
+.rs p{color:#3b3d44}
+.nums{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.nums div{padding:1.6rem 0;border-bottom:1px solid var(--line)}
+.nums div:nth-child(odd){padding-right:1rem;border-right:1px solid var(--line)}
+.nums div:nth-child(even){padding-left:1.6rem}
+.nums b{display:block;font-size:clamp(2.4rem,5vw,4.4rem);font-weight:500;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
+.nums div:first-child b{color:var(--blue)}
+.note{margin-top:1.4rem;font-size:.9rem;color:#5b5e66;border-left:2px solid var(--blue);padding-left:1rem}
+.plist{list-style:none;margin-top:1.4rem}
+.plist li{padding:.6rem 0;border-top:1px solid var(--line);font-size:.95rem;color:#3b3d44}
+
+/* skills */
+#skills{padding:clamp(5rem,10vw,8rem) 0 clamp(6rem,12vw,10rem)}
+.huge{overflow:hidden;white-space:nowrap;font-size:clamp(4rem,11vw,11rem);font-weight:300;letter-spacing:-.05em;line-height:1.05;color:transparent;-webkit-text-stroke:1px rgba(15,16,20,.35)}
+.huge .tr{display:inline-flex;will-change:transform}
+.huge span{padding-right:.5em}
+.huge.b{font-weight:500;color:var(--ink);-webkit-text-stroke:0}
+.sk{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(2rem,4vw,4rem) clamp(1.5rem,3vw,3rem);padding:clamp(4rem,8vw,7rem) var(--pad) 0}
+.sk article{border-top:1px solid var(--line);padding-top:1.2rem}
+.sk .n{font-family:var(--m);font-size:.75rem;color:var(--mute)}
+.sk h3{font-size:1.7rem;font-weight:500;letter-spacing:-.03em;margin:1.4rem 0 .8rem}
+.sk li{list-style:none;color:#3b3d44;padding:.15rem 0}
+
+/* education */
+#education{padding:0 var(--pad) clamp(7rem,14vw,12rem)}
+.edu{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem)}
+.lrow{display:grid;grid-template-columns:7rem 1fr auto;gap:1rem;padding:1.15rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+.lrow:first-of-type{border-top:1px solid var(--line)}
+.lrow em{font-style:normal;color:var(--mute);font-size:.88rem;text-align:right}
+.ach{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:clamp(3rem,6vw,5rem)}
+.ach b{display:block;font-size:clamp(3rem,6vw,5.4rem);font-weight:500;letter-spacing:-.05em;line-height:1}
+.ach div:nth-child(2) b{color:var(--blue)}
+.ach span{color:var(--mute);font-size:.9rem}
+
+/* world */
+#world{padding:clamp(5rem,10vw,8rem) var(--pad) clamp(7rem,14vw,11rem)}
+.wd{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(2rem,5vw,5rem);align-items:center}
+.wd h2{font-size:clamp(2.6rem,6vw,5.6rem);font-weight:500;letter-spacing:-.05em;line-height:.95;margin:1rem 0 1.4rem}
+.wd h2 i{font-style:normal;color:var(--blue)}
+.wd>div>p:not(.mono){color:#3b3d44;max-width:32rem}
+.wd-rows{margin-top:2.4rem;border-top:1px solid var(--line)}
+.wd-rows div{display:grid;grid-template-columns:9rem 1fr;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line);align-items:baseline}
+.wd-globe{position:relative;aspect-ratio:1;max-width:680px;width:100%;justify-self:center}
+.wd-globe::before{content:'';position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(43,59,255,.22),transparent 70%);filter:blur(40px)}
+.wd-globe::after{content:'';position:absolute;left:24%;right:24%;bottom:3%;height:5%;border-radius:50%;background:radial-gradient(rgba(15,16,20,.18),transparent 70%);filter:blur(8px)}
+#globe{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;touch-action:pan-y}#globe:active{cursor:grabbing}
+.pin{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:flex;align-items:center;gap:.6rem;white-space:nowrap;transition:opacity .3s}
+.pin b{background:var(--dark);color:#fff;font-weight:500;font-size:.85rem;padding:.4rem .8rem;border-radius:99px}
+.pin span{font-family:var(--m);font-size:.66rem;color:var(--mute);background:rgba(238,240,243,.8);padding:.2rem .4rem;border-radius:4px}
+
+/* contact */
+.curve{position:relative;height:12vh;z-index:2}
+.curve div{position:absolute;left:-15%;right:-15%;top:0;height:100%;background:var(--bg);border-radius:0 0 50% 50%;box-shadow:0 40px 60px -40px rgba(0,0,0,.25);transform-origin:top}
+#contact{background:var(--dark);color:#fff;padding:clamp(8rem,16vw,13rem) var(--pad) 1.6rem;margin-top:-12vh;position:relative;z-index:1}
+.ct-h{display:flex;align-items:center;gap:1.4rem;font-size:clamp(3rem,8vw,7.2rem);font-weight:400;letter-spacing:-.045em;line-height:1}
+.ct-h img{width:clamp(60px,7vw,100px);height:clamp(60px,7vw,100px);border-radius:50%;object-fit:cover}
+.ct-line{position:relative;border-top:1px solid rgba(255,255,255,.2);margin:clamp(4rem,8vw,6rem) 0 3rem}
+.ct-line .circle{position:absolute;right:12%;top:0;transform:translateY(-50%)}
+.ct-pills{display:flex;flex-wrap:wrap;gap:1rem}
+.ct-pills a{border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:1.3rem 2.2rem;font-size:1.05rem;transition:background .4s,border-color .4s}
+.ct-pills a:hover{background:var(--blue);border-color:var(--blue)}
+.studio{display:flex;justify-content:space-between;align-items:center;margin-top:3rem;padding:1.4rem 1.8rem;border-radius:99px;background:linear-gradient(110deg,#ffd3b8,#ff8a63 45%,#e8507a);color:#1a0b1f;font-weight:500;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.studio:hover{transform:scale(1.02)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;margin-top:clamp(5rem,10vw,8rem);font-size:.9rem}
+.foot .mono{color:#7b7f88;display:block;margin-bottom:.6rem}
+.foot .row2{display:flex;gap:3rem}
+.foot .soc{display:flex;gap:1.4rem}
+.foot .soc a{position:relative}
+.foot .soc a::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s}
+.foot .soc a:hover::after{transform:scaleX(1);transform-origin:left}
+.loop-hint{position:absolute;bottom:2.2rem;left:50%;transform:translateX(-50%);font-family:var(--m);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hd nav{display:none}.burger{transform:scale(1)}
+  .h-top{top:auto;bottom:24vh;flex-direction:column;gap:1.6rem}
+  .ab-grid,.me,.rs,.edu{grid-template-columns:1fr}
+  .me .pic{max-width:340px}
+  .steps{grid-template-columns:1fr 1fr;row-gap:1.4rem}
+  .sc-title{font-size:22vw}
+  .sc-art{display:none}
+  .wd{grid-template-columns:1fr}.wd-globe{order:-1;max-width:460px}.pin span{display:none}
+  .list-h{display:none}
+  .row-h{grid-template-columns:1fr auto;row-gap:.5rem}.row-h .ar{grid-row:1;grid-column:2}.row-h .area{display:none}.row-h .st{grid-column:1}
+  .row-in{grid-template-columns:1fr}.row-in .tile{max-width:320px}
+  .peek{display:none}
+  .sk{grid-template-columns:1fr 1fr}
+  .ach{grid-template-columns:1fr 1fr}
+  .ct-line .circle{right:8%}
+  .spec div{grid-template-columns:7rem 1fr}
+}
+@media (max-width:560px){.sk{grid-template-columns:1fr}.lrow{grid-template-columns:1fr}.lrow em{text-align:left}}
+@media (prefers-reduced-motion:reduce){.ill *{animation:none!important}.rv{opacity:1;transform:none}.globe svg{animation:none}.statement .w{opacity:1}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="pre" aria-hidden="true"><p><i></i><span id="hello">Hello</span></p></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="hd">
+  <a class="logo" href="#top"><span class="c">©</span><span class="t"><span>Built by Vyasa</span><span>Veda Vyasa</span></span></a>
+  <nav><a href="#work">Work</a><a href="#scout">Scout</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+</header>
+<button class="burger" id="burger" aria-label="Menu"><i></i></button>
+<aside class="menu" aria-label="Menu">
+  <div><span class="mono">Navigation</span>
+    <nav id="mnav"><a href="#top">Home</a><a href="#work">Work</a><a href="#scout">Scout</a><a href="#about">About</a><a href="#world">Location</a><a href="#contact">Contact</a><a href="../">Studio ↗</a></nav></div>
+  <div><span class="mono">Socials</span><div class="soc" id="msoc"></div></div>
+</aside>
+
+<main id="top">
+  <section class="hero" id="hero" aria-label="Intro">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Pasupuleti Veda Vyasa — embedded systems and AI engineer</h1>
+    <div class="h-top">
+      <div class="loc"><span>Located<br>in Vijayawada,<br>India</span><span class="globe"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.2"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20M4 7h16M4 17h16"/></svg></span></div>
+      <div class="role"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 5l14 14M19 8v11H8"/></svg>Embedded systems<br>&amp; AI engineer</div>
+    </div>
+    <div class="name"><div class="tr"><span>Pasupuleti Veda Vyasa —</span><span>Pasupuleti Veda Vyasa —</span><span>Pasupuleti Veda Vyasa —</span></div></div>
+  </section>
+
+  <section id="about" class="solid">
+    <div class="ab-grid">
+      <p class="statement" id="statement">Turning ideas into working hardware and intelligent software. From microcontroller firmware and multicore SoC research to AI agents that verify their own work.</p>
+      <div class="ab-side rv">
+        <p id="intro"></p>
+        <div style="margin-top:2.4rem"><a class="circle mag" href="#work"><span>My work</span></a></div>
+      </div>
+    </div>
+    <div class="me">
+      <div class="pic rv"><img id="portrait" alt=""></div>
+      <div class="rv">
+        <p class="mono" style="margin-bottom:1.2rem">About me</p>
+        <div id="aboutText" style="color:#3b3d44;max-width:40rem"></div>
+        <dl class="spec" id="spec" style="margin-top:2rem"></dl>
+        <div class="pills" id="focus"></div>
+        <div class="pills b" id="goals" style="margin-top:.6rem"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="scout" aria-label="Scout AI agent">
+    <div class="sc-in">
+      <div>
+        <p class="mono" id="scTag"></p>
+        <h2 class="sc-title">Scout</h2>
+        <p class="sc-lead" id="scLead"></p>
+        <div class="sc-tech" id="scTech"></div>
+      </div>
+      <div class="steps" id="steps"></div>
+      <div class="ill sc-art" id="scArt" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="work" class="solid">
+    <div class="sec-h rv"><h2>Projects</h2><p>Embedded, research, AI and software work, each tagged with its honest status. Open a row for details.</p></div>
+    <div class="list-h mono"><span>Project</span><span>Area</span><span>Status</span><span></span></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="research" class="solid">
+    <div class="sec-h rv"><h2>Research</h2><p>Multicore SoC optimisation, in progress. Baseline numbers only, comparisons come next.</p></div>
+    <div class="rs">
+      <div class="rv" id="rsText"></div>
+      <div class="rv"><div class="nums" id="nums"></div><p class="note" id="rsNote"></p></div>
+    </div>
+  </section>
+
+  <section id="skills" class="solid">
+    <div class="huge"><div class="tr" id="hz1"></div></div>
+    <div class="huge b"><div class="tr" id="hz2"></div></div>
+    <div class="sk" id="sk"></div>
+  </section>
+
+  <section id="education" class="solid">
+    <div class="sec-h rv"><h2>Education</h2><p id="eduSub"></p></div>
+    <div class="edu">
+      <div class="rv"><p class="mono" style="margin-bottom:1rem">Courses</p><div id="courses"></div></div>
+      <div class="rv"><p class="mono" style="margin-bottom:1rem">Certifications</p><div id="certs"></div></div>
+    </div>
+    <div class="ach rv" id="ach"></div>
+  </section>
+
+  <section id="world" class="solid" aria-label="Location">
+    <div class="wd">
+      <div class="rv">
+        <p class="mono">Location</p>
+        <h2>Based in India,<br><i>open to the world.</i></h2>
+        <p>Building embedded systems and AI from Vijayawada. Happy to work remotely, relocate for the right role, or collaborate on research across time zones.</p>
+        <div class="wd-rows">
+          <div><span class="mono">Based in</span><span>Vijayawada, Andhra Pradesh</span></div>
+          <div><span class="mono">Coordinates</span><span>16.5°N · 80.6°E</span></div>
+          <div><span class="mono">Local time</span><span><span id="wdClock">--:--</span> IST (UTC+5:30)</span></div>
+          <div><span class="mono">Open to</span><span>Internships · Research · Remote</span></div>
+        </div>
+      </div>
+      <div class="wd-globe"><canvas id="globe" aria-label="Globe showing Vijayawada, India, with arcs to cities worldwide"></canvas><div class="pin" id="pin"><b>Vijayawada</b><span>16.5°N 80.6°E</span></div></div>
+    </div>
+  </section>
+
+  <div class="curve" aria-hidden="true"><div id="curve"></div></div>
+  <section id="contact">
+    <div class="ct-h rv"><img id="ctPic" alt=""><span>Let's build</span></div>
+    <div class="ct-h rv" style="margin-top:.4rem"><span>something together</span></div>
+    <div class="ct-line"><a class="circle blue mag" href="#" id="getInTouch"><span>Get in touch</span></a></div>
+    <div class="ct-pills"><a id="ctMail"></a><a id="ctIn" target="_blank" rel="noopener">LinkedIn</a><a id="ctGh" target="_blank" rel="noopener">GitHub</a></div>
+    <a class="studio" href="../"><span>Also: the studio side, video edits &amp; websites</span><span>↗</span></a>
+    <div class="foot">
+      <div class="row2"><div><span class="mono">Version</span>2026 © Edition</div><div><span class="mono">Local time</span><span id="clock">--:--</span> IST</div></div>
+      <div><span class="mono">Socials</span><div class="soc" id="fsoc"></div></div>
+    </div>
+  </section>
+
+  <section class="hero" id="loop" aria-hidden="true"></section>
+</main>
+
+<script src="../content.js"></script>
+<script>
+(function(){
+  var C = window.CONTENT, P = C.profile, $ = function(id){ return document.getElementById(id); };
+  var proj = function(id){ return C.projects.find(function(p){ return p.id === id; }); };
+  var li = function(a){ return a.map(function(x){ return '<li>' + x + '</li>'; }).join(''); };
+  var sp = function(a){ return a.map(function(x){ return '<span>' + x + '</span>'; }).join(''); };
+  var socials = '<a href="' + P.github + '" target="_blank" rel="noopener">GitHub</a><a href="' + P.linkedin + '" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:' + P.email + '">Email</a>';
+  $('msoc').innerHTML = socials; $('fsoc').innerHTML = socials;
+  $('intro').textContent = P.intro + ' Open to internships, research roles and collaborations.';
+  $('portrait').src = '../assets/eng-portrait.jpg'; $('ctPic').src = '../assets/eng-avatar.jpg'; $('portrait').alt = 'Portrait of ' + P.name;
+  $('aboutText').innerHTML = P.about.map(function(t){ return '<p style="margin-bottom:1rem">' + t + '</p>'; }).join('');
+  $('spec').innerHTML = [['Degree', P.degree], ['University', P.university + ' · ' + P.years], ['Location', P.location]].map(function(r){ return '<div><dt class="mono">' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+  $('focus').innerHTML = sp(P.focus); $('goals').innerHTML = sp(P.goals);
+
+  var s = proj('scout');
+  $('scTag').textContent = '02 — AI agent · ' + s.status;
+  $('scLead').textContent = s.summary; $('scTech').innerHTML = sp(s.tech);
+  $('steps').innerHTML = [['Plan', 'Turns a request into concrete steps'], ['Act', 'Drives apps, the browser and the screen'], ['Verify', 'Checks every step really worked'], ['Remember', 'SQLite memory with optional vector search']]
+    .map(function(x, i){ return '<div class="step"><div class="bar"></div><span class="mono" style="color:#8b8e96">0' + (i + 1) + '</span><b>' + x[0] + '</b><p>' + x[1] + '</p></div>'; }).join('');
+
+  // small animated line drawings, one per project (stroke = text colour, --acc = highlight)
+  var mesh = function(){ var n = [], l = '', pk = '', P3 = [50, 100, 150], Q3 = [30, 70, 110];
+    Q3.forEach(function(y){ P3.forEach(function(x){ n.push('<rect x="' + (x - 11) + '" y="' + (y - 11) + '" width="22" height="22" rx="5"/>'); }); });
+    P3.forEach(function(x){ l += '<path d="M' + x + ' 41V59M' + x + ' 81V99" class="dim"/>'; }); Q3.forEach(function(y){ l += '<path d="M61 ' + y + 'H89M111 ' + y + 'H139" class="dim"/>'; });
+    ['M50 30H150V110', 'M150 30V70H50V110', 'M50 110V30H100V110', 'M150 110H50V70H150'].forEach(function(d, i){ pk += '<circle r="4" class="f a"><animateMotion dur="' + (3 + i * .7) + 's" repeatCount="indefinite" path="' + d + '"/></circle>'; });
+    return l + n.join('') + pk; };
+  var bob = function(x, y, d){ return '<circle cx="' + x + '" cy="' + y + '" r="3.5" class="f a bob" style="animation-delay:' + d + 's"/>'; };
+  var ILL = {
+    scout: '<rect x="58" y="40" width="84" height="66" rx="20"/><path d="M100 40V26"/><circle cx="100" cy="21" r="5" class="f a"/><rect x="70" y="56" width="60" height="28" rx="14"/><g class="blink"><circle cx="88" cy="70" r="4.5" class="f"/><circle cx="112" cy="70" r="4.5" class="f"/></g><path d="M150 30h34a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-24l-10 8v-8a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z" class="a"/>' + bob(160, 45, 0) + bob(170, 45, .15) + bob(180, 45, .3),
+    soc: mesh(),
+    gas: '<rect x="78" y="62" width="44" height="48" rx="8"/><path d="M84 62v-8h32v8M90 110v14M100 110v14M110 110v14"/><path d="M86 76h28M86 86h28M86 96h28" class="dim"/>' + [0, .8, 1.6, 2.4].map(function(d, i){ return '<circle cx="' + (90 + i * 7) + '" cy="48" r="' + (3 + i % 2) + '" class="rise" style="animation-delay:' + d + 's"/>'; }).join('') + '<circle cx="150" cy="40" r="6" class="f a"/><circle cx="150" cy="40" r="6" class="a ping"/>',
+    airmouse: '<rect x="90" y="22" width="96" height="66" rx="6"/><path d="M126 100h24M138 88v12"/><rect x="20" y="78" width="46" height="34" rx="5"/><path d="M28 78v-6M36 78v-6M44 78v-6M52 78v-6M58 78v-6" class="dim"/><rect x="34" y="88" width="18" height="14" rx="2" class="a"/><path d="M66 86c10-6 16-12 22-20" class="a flow"/><path d="M0 0v13l3.5-3.5 2.5 6 2.5-1-2.5-6h5z" class="f"><animateMotion dur="4s" repeatCount="indefinite" path="M110 40c20-10 40 0 50 10s10 25-15 25-40-5-35-35z"/></path>',
+    automation: '<rect x="14" y="50" width="44" height="40" rx="8"/><rect x="78" y="50" width="44" height="40" rx="8"/><rect x="142" y="50" width="44" height="40" rx="8" class="a"/><path d="M58 70h20M122 70h20" class="a flow"/><path d="M26 70h20M90 64h20M90 76h12" class="dim"/><path d="M154 70l7 7 13-14" class="a"/>',
+    mindspace: '<path d="M40 30h96a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12H76l-20 16V94H40a12 12 0 0 1-12-12V42a12 12 0 0 1 12-12z"/><path d="M88 52c-6-8-18-4-18 5 0 9 18 19 18 19s18-10 18-19c0-9-12-13-18-5z" class="f a beat"/><circle cx="160" cy="104" r="16" class="dim"/><path d="M153 104h14M160 97v14" class="dim"/>',
+    server: [0, 1, 2].map(function(i){ var y = 24 + i * 34; return '<rect x="50" y="' + y + '" width="100" height="26" rx="5"/><path d="M62 ' + (y + 13) + 'h40" class="dim"/><circle cx="126" cy="' + (y + 13) + '" r="3.5" class="f a led" style="animation-delay:' + i * .4 + 's"/><circle cx="137" cy="' + (y + 13) + '" r="3.5" class="f led" style="animation-delay:' + (i * .4 + .7) + 's"/>'; }).join(''),
+    portal: '<rect x="30" y="20" width="140" height="100" rx="8"/><path d="M30 38h140"/><circle cx="42" cy="29" r="2.5" class="f"/><circle cx="51" cy="29" r="2.5" class="f"/><circle cx="60" cy="29" r="2.5" class="f"/><rect x="42" y="50" width="34" height="58" rx="4" class="dim"/>' + [56, 70, 84, 98].map(function(y, i){ return '<path d="M88 ' + y + 'h' + (70 - i * 12) + '" class="grow' + (i ? '' : ' a') + '" style="animation-delay:' + i * .25 + 's"/>'; }).join('')
+  };
+  var svg = function(id){ return '<svg viewBox="0 0 200 140" aria-hidden="true">' + ILL[id] + '</svg>'; };
+  var order = ['scout', 'soc', 'gas', 'airmouse', 'automation', 'mindspace', 'server', 'portal'];
+  var PAL = [['#141518', '#fff', '#7c86ff'], ['#dfe2e8', '#0f1014', '#2b3bff'], ['#2b3bff', '#fff', '#cfd3ff']], covers = order.map(function(_, i){ return PAL[i % 3]; });
+  var tile = function(id, i){ var c = covers[i]; return '<div class="ill tile" style="background:' + c[0] + ';color:' + c[1] + ';--acc:' + c[2] + '">' + svg(id) + '</div>'; };
+  $('list').innerHTML = order.map(function(id, i){
+    var p = proj(id);
+    return '<div class="row" data-i="' + i + '"><div class="row-h"><h3>' + p.title + '</h3><span class="area">' + p.area + '</span><span class="st mono">' + p.status + '</span><span class="ar">+</span></div>' +
+      '<div class="row-b"><div><div class="row-in">' + tile(id, i) + '<div><p style="font-size:1.15rem;color:var(--ink);margin-bottom:.8rem">' + p.kicker + '</p><p>' + p.summary + '</p><div class="pills">' + sp(p.tech) + '</div></div><ul>' + li(p.points) + '</ul></div></div></div></div>';
+  }).join('');
+  window.PEEK = order.map(function(id, i){ var p = proj(id); return { bg: covers[i][0], fg: covers[i][1], acc: covers[i][2], html: '<span class="mono" style="color:inherit;opacity:.7">' + p.area + '</span><div class="ill">' + svg(id) + '</div><b>' + p.title + '</b>' }; });
+  document.querySelectorAll('.row').forEach(function(r){
+    r.addEventListener('click', function(){ var was = r.classList.contains('open'); document.querySelectorAll('.row.open').forEach(function(o){ o.classList.remove('open'); }); if (!was) r.classList.add('open'); });
+  });
+
+  var soc = proj('soc');
+  $('rsText').innerHTML = '<span class="mono">' + soc.status + '</span><h3>' + soc.kicker + '</h3><p>' + soc.summary + '</p><ul class="plist">' + li(soc.points) + '</ul>';
+  $('nums').innerHTML = C.research.stats.map(function(x){ return '<div><b data-v="' + x.value + '">' + x.value + '</b><span class="mono">' + x.label + '</span></div>'; }).join('');
+  $('nums').insertAdjacentHTML('beforebegin', '<div class="ill tile" style="background:#141518;color:#fff;--acc:#7c86ff;aspect-ratio:2/1;margin-bottom:1.6rem;padding:1rem 3rem">' + svg('soc') + '</div>');
+  $('rsNote').textContent = C.research.title + ': ' + C.research.note;
+
+  var all = [].concat.apply([], C.skills.map(function(g){ return g.items; })).map(function(x){ return x.replace(/\s*\(.*?\)/, ''); });
+  var half = Math.ceil(all.length / 2), rep = function(a){ var h = sp(a); return h + h; };
+  $('hz1').innerHTML = rep(all.slice(0, half)); $('hz2').innerHTML = rep(all.slice(half));
+  $('sk').innerHTML = C.skills.map(function(g, i){ return '<article class="rv"><span class="n">0' + (i + 1) + '</span><h3>' + g.group + '</h3><ul>' + li(g.items) + '</ul></article>'; }).join('');
+
+  $('eduSub').textContent = P.degree + ', ' + P.university + ' · ' + P.years;
+  $('courses').innerHTML = C.courses.map(function(c){ return '<div class="lrow"><span class="mono">' + c.code + '</span><span>' + c.name + '</span><em>' + c.note + '</em></div>'; }).join('');
+  $('certs').innerHTML = C.certifications.map(function(c, i){ return '<div class="lrow" style="grid-template-columns:4rem 1fr"><span class="mono">0' + (i + 1) + '</span><span>' + c + '</span></div>'; }).join('');
+  $('ach').innerHTML = C.achievements.map(function(x){ return '<div><b>' + x.value + '</b><span>' + x.label + '</span></div>'; }).join('');
+
+  $('ctMail').href = $('getInTouch').href = 'mailto:' + P.email; $('ctMail').textContent = P.email;
+  $('ctIn').href = P.linkedin; $('ctGh').href = P.github;
+  $('scArt').innerHTML = svg('scout');
+  var tick = function(){ $('wdClock').textContent = $('clock').textContent = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }); };
+  tick(); setInterval(tick, 20000);
+
+  // statement → words; loop section = copy of the hero (Igloo-style endless scroll)
+  var st = $('statement'); st.innerHTML = st.textContent.split(' ').map(function(w){ return '<span class="w">' + w + '</span>'; }).join(' ');
+  $('loop').innerHTML = $('hero').innerHTML.replace(/<h1[\s\S]*?<\/h1>/, '') + '<p class="loop-hint">Keep scrolling — back to the start</p>';
+})();
+</script>
+<script src="https://unpkg.com/lenis@1.1.9/dist/lenis.min.js"></script>
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(hover: none)').matches;
+  var $ = function(id){ return document.getElementById(id); };
+  var clamp = function(v){ return Math.max(0, Math.min(1, v)); };
+
+  // preloader: "hello" in a few languages, then the curtain lifts
+  var pre = $('pre'), words = ['Hello', 'నమస్కారం', 'नमस्ते', 'Bonjour', 'Hola', 'Ciao', 'こんにちは', 'Hallo', 'Hello'], wi = 0;
+  if (reduce || sessionStorage.getItem('vv-hello')) pre.remove();
+  else (function next(){ $('hello').textContent = words[wi]; if (++wi < words.length) setTimeout(next, wi === 1 ? 700 : 150); else setTimeout(function(){ pre.classList.add('done'); sessionStorage.setItem('vv-hello', 1); setTimeout(function(){ pre.remove(); }, 1200); }, 250); })();
+
+  var lenis = null;
+  if (!reduce && window.Lenis) { lenis = new Lenis({ lerp: .09 }); (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0); }
+  window.LENIS = lenis;
+  var go = function(sel){ var t = document.querySelector(sel); if (!t) return; lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView({ behavior: 'smooth' }); };
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){ var h = a.getAttribute('href'); if (h.length > 1) a.addEventListener('click', function(e){ e.preventDefault(); document.body.classList.remove('open'); go(h); }); });
+
+  // menu
+  var burger = $('burger');
+  burger.addEventListener('click', function(){ document.body.classList.toggle('open'); });
+  $('mnav').addEventListener('click', function(e){ if (e.target.tagName === 'A') document.body.classList.remove('open'); });
+
+  // reveal on view
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+
+  // research numbers count up once
+  var cio = new IntersectionObserver(function(es){ es.forEach(function(e){
+    if (!e.isIntersecting) return; cio.unobserve(e.target);
+    var b = e.target, v = b.dataset.v, n = parseFloat(v.replace(/,/g, '')), dec = (v.split('.')[1] || '').length, t0 = performance.now();
+    if (reduce) return;
+    (function step(t){ var k = Math.min(1, (t - t0) / 1800), e2 = 1 - Math.pow(1 - k, 3); b.textContent = (n * e2).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); if (k < 1) requestAnimationFrame(step); })(t0);
+  }); }, { threshold: .6 });
+  document.querySelectorAll('.nums b').forEach(function(b){ cio.observe(b); });
+
+  // magnetic circles
+  document.querySelectorAll('.mag').forEach(function(m){
+    var s = m.querySelector('span');
+    m.addEventListener('pointermove', function(e){ var r = m.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; m.style.translate = x * .35 + 'px ' + y * .35 + 'px'; s.style.translate = x * .15 + 'px ' + y * .15 + 'px'; });
+    m.addEventListener('pointerleave', function(){ m.style.transition = 'translate .7s cubic-bezier(.2,1.6,.4,1)'; s.style.transition = 'translate .7s cubic-bezier(.2,1.6,.4,1)'; m.style.translate = s.style.translate = '0 0'; setTimeout(function(){ m.style.transition = s.style.transition = ''; }, 700); });
+  });
+
+  // project hover preview that follows the cursor
+  var peek = document.createElement('div'); peek.className = 'peek'; peek.innerHTML = '<div class="cv"></div><span class="vw">Open</span>'; document.body.appendChild(peek);
+  var cv = peek.querySelector('.cv'), px = 0, py = 0, qx = 0, qy = 0;
+  addEventListener('pointermove', function(e){ px = e.clientX; py = e.clientY; });
+  if (!touch) {
+    $('list').addEventListener('pointerover', function(e){ var r = e.target.closest('.row'); if (!r) return; var d = window.PEEK[+r.dataset.i]; cv.style.background = d.bg; cv.style.color = d.fg; cv.style.setProperty('--acc', d.acc); cv.innerHTML = d.html; peek.classList.add('on'); });
+    $('list').addEventListener('pointerleave', function(){ peek.classList.remove('on'); });
+  }
+
+  // per-frame: name marquees follow scroll direction, statement words light up, Scout steps, curve, endless loop
+  var tracks = [].slice.call(document.querySelectorAll('.name .tr, .huge .tr')), off = tracks.map(function(){ return 0; }), dir = -1, lastY = scrollY;
+  var statement = [].slice.call(document.querySelectorAll('#statement .w')), stEl = $('statement');
+  var steps = [].slice.call(document.querySelectorAll('.step')), scout = $('scout'), curve = $('curve'), loop = $('loop'), hero = $('hero');
+  function frame(){
+    var y = scrollY, dy = y - lastY; lastY = y;
+    if (dy) dir = dy > 0 ? -1 : 1;
+    burger.classList.toggle('on', y > innerHeight * .6 && y < loop.offsetTop - innerHeight * .4 || innerWidth <= 900);
+    tracks.forEach(function(tr, i){
+      var r = tr.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return;
+      var w = tr.scrollWidth / (tr.classList.length && tr.parentNode.classList.contains('name') ? 3 : 2);
+      var sp = reduce ? 0 : (.06 + Math.min(Math.abs(dy), 60) * .02) * (tr.parentNode.classList.contains('b') ? -dir : dir);
+      off[i] = (off[i] + sp * 100 / Math.max(w, 1) * 4) % 100; if (off[i] > 0) off[i] -= 100;
+      tr.style.transform = 'translateX(' + (off[i] * w / 100) + 'px)';
+    });
+    var sr = stEl.getBoundingClientRect(), k = clamp((innerHeight * .85 - sr.top) / (sr.height + innerHeight * .35));
+    statement.forEach(function(w, i){ w.style.opacity = reduce || i / statement.length < k ? 1 : .15; });
+    var cr = scout.getBoundingClientRect(), sp2 = clamp(-cr.top / (cr.height - innerHeight));
+    window.SCOUTP = sp2;
+    steps.forEach(function(s, i){ var a = clamp(sp2 * 4.4 - i - .2); s.classList.toggle('on', a > 0); s.firstChild.style.transform = 'scaleX(' + a + ')'; });
+    var cu = curve.getBoundingClientRect(); curve.style.transform = 'scaleY(' + clamp((cu.top + innerHeight * .1) / innerHeight * 1.4) + ')';
+    if (!document.body.classList.contains('open') && y >= loop.offsetTop - 1) {
+      var ny = y - loop.offsetTop;
+      if (lenis) lenis.scrollTo(ny, { immediate: true, force: true }); else scrollTo(0, ny);
+      lastY = ny;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script type="module">
+// hero: 3D ID badge on a lanyard (verlet rope), drag to swing it
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#eef0f3');
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+const camera = new THREE.PerspectiveCamera(35, 1, .1, 50); camera.position.z = 9;
+const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(3, 5, 6); scene.add(key);
+
+// ---------- card textures ----------
+const W = 1.5, H = 2.2, CW = 600, CH = CW * H / W;
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+function frontTex(img) {
+  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const c = cv.getContext('2d');
+  c.fillStyle = '#fbfbfc'; c.fillRect(0, 0, CW, CH);
+  c.fillStyle = '#2b3bff'; c.fillRect(0, 0, CW, 150);
+  c.fillStyle = '#fff'; c.font = '600 44px "Inter Tight"'; c.fillText('VV', 44, 96);
+  c.font = '500 22px "DM Mono"'; c.textAlign = 'right'; c.fillText('ECE · KL UNIVERSITY', CW - 44, 92); c.textAlign = 'left';
+  c.fillStyle = '#eef0f3'; rr(c, CW / 2 - 50, 30, 100, 22, 11); c.fill(); // slot
+  const px = 44, py = 200, pw = 230, ph = 290;
+  c.save(); rr(c, px, py, pw, ph, 18); c.clip();
+  if (img) { const s = Math.max(pw / img.width, ph / img.height), w = img.width * s, h = img.height * s; c.drawImage(img, px + (pw - w) / 2, py + (ph - h) * .25, w, h); c.filter = 'none'; }
+  else { c.fillStyle = '#d9dce2'; c.fillRect(px, py, pw, ph); }
+  c.restore();
+  c.fillStyle = '#7a7d86'; c.font = '500 20px "DM Mono"';
+  [['ROLE', 'Engineer'], ['FOCUS', 'Embedded + AI'], ['BASE', 'Vijayawada'], ['CLASS', '2024—2028']].forEach(([k, v], i) => {
+    const y = 232 + i * 70; c.fillStyle = '#7a7d86'; c.fillText(k, 305, y); c.fillStyle = '#0f1014'; c.font = '500 25px "Inter Tight"'; c.fillText(v, 305, y + 30); c.font = '500 20px "DM Mono"';
+  });
+  c.fillStyle = '#7a7d86'; c.fillText('PASUPULETI', 44, 572);
+  c.fillStyle = '#0f1014'; c.font = '600 82px "Inter Tight"'; c.fillText('Veda Vyasa', 40, 652);
+  c.fillStyle = '#2b3bff'; c.font = '500 24px "DM Mono"'; c.fillText('● ALL ACCESS — SCOUT · SOC · IOT', 44, 712);
+  c.fillStyle = '#0f1014'; let x = 44; for (let i = 0; i < 46; i++) { const w = [2, 3, 5][(i * 7) % 3]; c.fillRect(x, 760, w, 56); x += w + 4 + (i % 4); }
+  c.fillStyle = '#7a7d86'; c.font = '500 20px "DM Mono"'; c.textAlign = 'right'; c.fillText('VV-2028', CW - 44, 812);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function backTex() {
+  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const c = cv.getContext('2d');
+  c.fillStyle = '#2b3bff'; c.fillRect(0, 0, CW, CH);
+  c.fillStyle = '#eef0f3'; rr(c, CW / 2 - 50, 30, 100, 22, 11); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.12)'; c.font = '700 360px "Inter Tight"'; c.fillText('VV', 20, 520);
+  c.fillStyle = '#fff'; c.font = '600 54px "Inter Tight"'; c.fillText('Let\u2019s build', 44, 650); c.fillText('something.', 44, 712);
+  c.font = '500 22px "DM Mono"'; c.fillText('VEDAVYASA21@GMAIL.COM', 44, 800);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function strapTex() {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 64; const c = cv.getContext('2d');
+  c.fillStyle = '#0f1014'; c.fillRect(0, 0, 1024, 64);
+  c.fillStyle = '#fff'; c.font = '500 30px "DM Mono"'; c.textBaseline = 'middle';
+  for (let i = 0; i < 3; i++) c.fillText('VEDA VYASA  ✦  ', i * 345, 33);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+
+// ---------- card mesh: rounded slab, printed faces ----------
+const shape = new THREE.Shape(); { const r = .1, x = -W / 2, y = -H / 2; shape.moveTo(x + r, y); shape.lineTo(x + W - r, y); shape.quadraticCurveTo(x + W, y, x + W, y + r); shape.lineTo(x + W, y + H - r); shape.quadraticCurveTo(x + W, y + H, x + W - r, y + H); shape.lineTo(x + r, y + H); shape.quadraticCurveTo(x, y + H, x, y + H - r); shape.lineTo(x, y + r); shape.quadraticCurveTo(x, y, x + r, y); }
+const D = .035;
+const card = new THREE.Group();
+const body = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: D, bevelEnabled: false, curveSegments: 12 }).translate(0, 0, -D / 2), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .4 }));
+const faceGeo = new THREE.ShapeGeometry(shape, 12);
+{ const uv = faceGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / W + .5, uv.getY(i) / H + .5); }
+const faceMat = (map) => new THREE.MeshPhysicalMaterial({ map, roughness: .32, clearcoat: 1, clearcoatRoughness: .12 });
+const front = new THREE.Mesh(faceGeo, faceMat(frontTex(null))); front.position.z = D / 2 + .001;
+const back = new THREE.Mesh(faceGeo, faceMat(backTex())); back.rotation.y = Math.PI; back.position.z = -D / 2 - .001;
+const clip = new THREE.Mesh(new RoundedBoxGeometry(.34, .16, .08, 4, .03), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .15 }));
+clip.position.y = H / 2 + .02;
+card.add(body, front, back, clip); scene.add(card);
+document.fonts.ready.then(() => {
+  const img = new Image(); img.onload = () => { front.material.map = frontTex(img); front.material.needsUpdate = true; }; img.src = '../assets/eng-badge.jpg';
+  back.material.map = backTex(); back.material.needsUpdate = true;
+  strap.material.map = strapTex(); strap.material.needsUpdate = true;
+});
+
+// ---------- lanyard: verlet rope + the card as one stiff link ----------
+const N = 16, CARD_LEN = H + .12; let SEG = .2;
+const pts = [];
+let anchor = new THREE.Vector3();
+for (let i = 0; i <= N + 1; i++) pts.push({ p: new THREE.Vector3(), o: new THREE.Vector3(), pin: i === 0 });
+function placeRope() {
+  const mobile = innerWidth < 760; SEG = mobile ? .13 : .19;
+  const a = mobile ? new THREE.Vector3(0, 4.4, 0) : new THREE.Vector3(halfW() * .16, 4.4, 0);
+  anchor.copy(a);
+  pts.forEach((q, i) => { const y = a.y - Math.min(i, N) * SEG - (i > N ? CARD_LEN : 0); q.p.set(a.x + (i ? .6 : 0) + i * .05, y, i * .02); q.o.copy(q.p); });
+}
+const halfW = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z * camera.aspect;
+
+const strapGeo = new THREE.BufferGeometry();
+const SV = (N + 1) * 2;
+strapGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SV * 3), 3));
+{ const uv = new Float32Array(SV * 2), idx = []; for (let i = 0; i <= N; i++) { uv.set([i * .35, 0, i * .35, 1], i * 4); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } strapGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); strapGeo.setIndex(idx); }
+const strap = new THREE.Mesh(strapGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6, side: THREE.DoubleSide }));
+scene.add(strap);
+
+const G = new THREE.Vector3(0, -16, 0), tmp = new THREE.Vector3(), side = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+let drag = null; // { off: Vector3 }
+function simulate(dt, t) {
+  const last = pts[N + 1];
+  pts.forEach((q, i) => {
+    if (q.pin || (drag && i === N + 1)) return;
+    tmp.subVectors(q.p, q.o).multiplyScalar(.985); q.o.copy(q.p);
+    q.p.add(tmp).addScaledVector(G, dt * dt);
+    if (i === N + 1 && !drag) q.p.x += Math.sin(t * .8) * .0006; // a breath of wind
+  });
+  for (let k = 0; k < 24; k++) for (let i = 0; i <= N; i++) {
+    const a = pts[i], b = pts[i + 1], rest = i === N ? CARD_LEN : SEG;
+    tmp.subVectors(b.p, a.p); const len = tmp.length() || 1e-6, diff = (len - rest) / len;
+    const pa = a.pin, pb = b.pin || (drag && i + 1 === N + 1);
+    if (pa && pb) continue;
+    if (pa) b.p.addScaledVector(tmp, -diff); else if (pb) a.p.addScaledVector(tmp, diff);
+    else { a.p.addScaledVector(tmp, diff * .5); b.p.addScaledVector(tmp, -diff * .5); }
+  }
+}
+
+// card follows its link; yaw springs from sideways motion so it turns and shows the back
+let yaw = 0, yawV = 0;
+const up = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+function placeCard(dt) {
+  const top = pts[N].p, bot = pts[N + 1].p;
+  up.subVectors(top, bot).normalize();
+  const vx = (bot.x - pts[N + 1].o.x) / dt;
+  yawV += (-yaw * 6 + vx * 1.6) * dt; yawV *= .985; yaw += yawV * dt;
+  q1.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up); q2.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  card.quaternion.copy(q1).multiply(q2);
+  card.position.copy(top).addScaledVector(up, -(CARD_LEN - H / 2));
+  // strap ribbon
+  const pos = strapGeo.attributes.position;
+  for (let i = 0; i <= N; i++) {
+    const a = pts[Math.max(0, i - 1)].p, b = pts[Math.min(N, i + 1)].p;
+    tmp.subVectors(b, a).normalize(); side.crossVectors(tmp, Z).normalize().multiplyScalar(.09);
+    const p = pts[i].p; pos.setXYZ(i * 2, p.x - side.x, p.y - side.y, p.z); pos.setXYZ(i * 2 + 1, p.x + side.x, p.y + side.y, p.z);
+  }
+  pos.needsUpdate = true; strapGeo.computeVertexNormals(); strapGeo.computeBoundingSphere();
+}
+
+// ---------- drag ----------
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(Z, 0), hit = new THREE.Vector3();
+let ty = 0;
+const setNdc = e => ndc.set(e.clientX / innerWidth * 2 - 1, -((e.clientY - ty) / innerHeight) * 2 + 1);
+canvas.addEventListener('pointerdown', e => {
+  setNdc(e); ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObject(card, true)[0]; if (!h) return;
+  plane.constant = -h.point.z; drag = { off: pts[N + 1].p.clone().sub(h.point) };
+  canvas.setPointerCapture(e.pointerId); document.body.classList.add('dragging');
+});
+canvas.addEventListener('pointermove', e => {
+  setNdc(e); ray.setFromCamera(ndc, camera);
+  if (drag) { if (ray.ray.intersectPlane(plane, hit)) { const b = pts[N + 1]; b.o.copy(b.p); b.p.copy(hit).add(drag.off); } }
+  else document.body.classList.toggle('grab', !!ray.intersectObject(card, true)[0]);
+});
+const end = () => { if (drag) { const b = pts[N + 1]; tmp.subVectors(b.p, b.o).clampLength(0, .06); b.o.copy(b.p).sub(tmp); } drag = null; document.body.classList.remove('dragging'); };
+canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); placeRope(); }
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock(); let acc = 0;
+const heroEl = document.getElementById('hero'), loopEl = document.getElementById('loop');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  const hr = heroEl.getBoundingClientRect(), lr = loopEl.getBoundingClientRect();
+  const on = hr.bottom > 0 ? hr : lr.top < innerHeight ? lr : null;
+  canvas.style.visibility = on ? 'visible' : 'hidden';
+  if (!on) return;
+  ty = on.top; canvas.style.transform = 'translateY(' + ty + 'px)';
+  acc += reduce ? 0 : dt;
+  while (acc > 1 / 120) { simulate(1 / 120, t); acc -= 1 / 120; }
+  placeCard(1 / 120);
+  renderer.render(scene, camera);
+});
+</script>
+<script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
+<script type="module">
+// "Based in Vijayawada" globe: dotted land, comets out to the world, ripples where they land
+import * as THREE from 'three';
+const canvas = document.getElementById('globe'), wrap = canvas.parentNode, pinEl = document.getElementById('pin');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(35, 1, .1, 60); camera.position.z = 9;
+const R = 1, S = 2.3;
+const ll = (lat, lon, r = R) => { const p = (90 - lat) * Math.PI / 180, t = (lon + 180) * Math.PI / 180; return new THREE.Vector3(-r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)); };
+const tilt = new THREE.Group(), globe = new THREE.Group(); tilt.add(globe); scene.add(tilt); tilt.scale.setScalar(S);
+const BASE_Y = -2.95; globe.rotation.y = BASE_Y; tilt.rotation.x = .3;
+
+globe.add(new THREE.Mesh(new THREE.SphereGeometry(R * .995, 96, 64), new THREE.MeshBasicMaterial({ color: '#f9fafc' })));
+// faint graticule every 30°
+{ const v = [];
+  for (let lat = -60; lat <= 60; lat += 30) for (let lon = -180; lon < 180; lon += 3) v.push(...ll(lat, lon, 1.0005).toArray(), ...ll(lat, lon + 3, 1.0005).toArray());
+  for (let lon = -180; lon < 180; lon += 30) for (let lat = -90; lat < 90; lat += 3) v.push(...ll(lat, lon, 1.0005).toArray(), ...ll(lat + 3, lon, 1.0005).toArray());
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  globe.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#2b3bff', transparent: true, opacity: .07 }))); }
+
+// land dots: fade toward the rim, blue around India
+const dotMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { uSize: { value: 30 } },
+  vertexShader: 'attribute vec3 color; varying vec3 vC; varying float vA; uniform float uSize; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); vec3 n = normalize(normalMatrix*position); vA = smoothstep(.0,.55,dot(n, normalize(-mv.xyz))); vC = color; gl_PointSize = uSize/-mv.z*(.65+.35*vA); gl_Position = projectionMatrix*mv; }',
+  fragmentShader: 'varying vec3 vC; varying float vA; void main(){ vec2 c = gl_PointCoord-.5; if (dot(c,c) > .25) discard; gl_FragColor = vec4(vC, mix(.25,1.,vA)); }'
+});
+fetch('https://unpkg.com/world-atlas@2/land-110m.json').then(r => r.json()).then(topo => {
+  const land = topojson.feature(topo, topo.objects.land), MW = 1440, MH = 720;
+  const cv = document.createElement('canvas'); cv.width = MW; cv.height = MH; const c = cv.getContext('2d');
+  land.features.forEach(f => (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(poly => {
+    c.beginPath(); poly.forEach(ring => ring.forEach(([lon, lat], i) => { const x = (lon + 180) / 360 * MW, y = (90 - lat) / 180 * MH; i ? c.lineTo(x, y) : c.moveTo(x, y); })); c.fill('evenodd');
+  }));
+  const px = c.getImageData(0, 0, MW, MH).data, n = innerWidth < 760 ? 24000 : 40000, pos = [], col = [];
+  const india = ll(21, 79), ink = new THREE.Color('#30333b'), blue = new THREE.Color('#2b3bff');
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + .5) / n * 2, th = i * 2.399963, lat = Math.asin(y) * 180 / Math.PI, lon = (th * 180 / Math.PI) % 360 - 180;
+    if (!px[(((90 - lat) / 180 * MH | 0) * MW + ((lon + 180) / 360 * MW | 0)) * 4 + 3]) continue;
+    const p = ll(lat, lon, R * 1.002); pos.push(p.x, p.y, p.z);
+    const k = Math.max(0, 1 - p.distanceTo(india) / .42), cc = ink.clone().lerp(blue, k * k * (3 - 2 * k)); col.push(cc.r, cc.g, cc.b);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  globe.add(new THREE.Points(g, dotMat));
+}).catch(() => {});
+
+const ringAt = (p, r1, r2, color) => { const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, 48), new THREE.MeshBasicMaterial({ color, transparent: true, side: THREE.DoubleSide, depthWrite: false })); m.position.copy(p).multiplyScalar(1.003); m.lookAt(p.clone().multiplyScalar(2)); globe.add(m); return m; };
+const home = ll(16.51, 80.65);
+const marker = new THREE.Mesh(new THREE.SphereGeometry(.02, 16, 12), new THREE.MeshBasicMaterial({ color: '#2b3bff' })); marker.position.copy(home); globe.add(marker);
+const homeRing = ringAt(home, .022, .03, '#2b3bff');
+
+const CITIES = [[37.77, -122.42], [51.5, -.12], [1.35, 103.82], [35.68, 139.69], [25.2, 55.27], [-33.87, 151.2], [52.52, 13.4], [40.71, -74], [12.97, 77.59], [47.6, -122.33], [-23.55, -46.63], [43.65, -79.38]];
+const arcMat = off => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { h: { value: 0 } },
+  vertexShader: 'varying float u; void main(){ u = uv.x; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform float h; varying float u; void main(){ float a = smoothstep(h-.4, h, u)*step(u, h); gl_FragColor = vec4(.17,.23,1., a*.95 + .06); }'
+});
+const arcs = CITIES.map(([lat, lon], i) => {
+  const b = ll(lat, lon), d = home.distanceTo(b), hgt = .06 + d * .2;
+  const c1 = home.clone().lerp(b, .25).normalize().multiplyScalar(R + hgt), c2 = home.clone().lerp(b, .75).normalize().multiplyScalar(R + hgt);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CubicBezierCurve3(home, c1, c2, b), 90, .0045, 6, false), arcMat()); globe.add(m);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.012, 12, 8), new THREE.MeshBasicMaterial({ color: '#0f1014' })); dot.position.copy(b); globe.add(dot);
+  return { m, off: i / CITIES.length, ring: ringAt(b, .016, .022, '#2b3bff'), last: 0, life: 0 };
+});
+
+// drag (with inertia), gentle pointer tilt, intro spin when the section first shows
+let dragging = false, lx = 0, ly = 0, vy = 0, intro = 0, seen = false, visible = false, tiltT = .3;
+canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (!dragging) return; vy = (e.clientX - lx) * .005; globe.rotation.y += vy; tiltT = THREE.MathUtils.clamp(tiltT + (e.clientY - ly) * .004, -.5, .8); lx = e.clientX; ly = e.clientY; });
+const up = () => dragging = false; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if (visible && !seen) { seen = true; intro = 1; globe.rotation.y = BASE_Y - 2.4; } }), { threshold: .2 }).observe(wrap);
+
+function layout() {
+  const w = wrap.clientWidth, h = wrap.clientHeight; renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  dotMat.uniforms.uSize.value = .0062 * S * canvas.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+}
+new ResizeObserver(layout).observe(wrap); layout();
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock(), wp = new THREE.Vector3(), cam = new THREE.Vector3();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  if (!visible) return;
+  if (intro > 0) { const k = Math.min(1, dt * .9); globe.rotation.y += (BASE_Y - globe.rotation.y) * k * 1.6; intro -= dt * .6; }
+  else if (!dragging && !reduce) { vy *= .94; globe.rotation.y += vy + dt * .04; }
+  tilt.rotation.x += (tiltT - tilt.rotation.x) * .08;
+  arcs.forEach(a => {
+    const h = reduce ? 1 : ((t * .2 + a.off) % 1) * 1.7 - .2;
+    a.m.material.uniforms.h.value = h;
+    if (a.last < 1 && h >= 1) a.life = 1; a.last = h;
+    a.life = Math.max(0, a.life - dt * .9); a.ring.scale.setScalar(1 + (1 - a.life) * 3); a.ring.material.opacity = a.life;
+  });
+  const s = (t * .7) % 1; homeRing.scale.setScalar(1 + s * 3.4); homeRing.material.opacity = 1 - s;
+  marker.getWorldPosition(wp); cam.subVectors(camera.position, wp).normalize();
+  const facing = wp.clone().sub(tilt.position).normalize().dot(cam);
+  wp.project(camera);
+  pinEl.style.transform = `translate(${(wp.x * .5 + .5) * wrap.clientWidth + 14}px, ${(-wp.y * .5 + .5) * wrap.clientHeight}px) translateY(-50%)`;
+  pinEl.style.opacity = facing > .2 ? 1 : 0;
+  renderer.render(scene, camera);
+});
+</script>
+
+</body>
+</html>
