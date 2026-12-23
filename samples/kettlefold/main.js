@@ -51,14 +51,14 @@ for (const n of ["pointerup", "pointercancel"]) canvas.addEventListener(n, () =>
 
 function resize(S) {
   box = [...document.querySelectorAll("main > section")].map((e) => ({ top: e.offsetTop, len: e.offsetHeight }));
-  const h = canvas.clientHeight; r.setPixelRatio(dpr); r.setSize(S.w, h, false); pic.size(Math.round(S.w * dpr), Math.round(h * dpr), small || pic.lite ? 2 : 4); // slow computers: no lens blur, simpler edges cam.aspect = S.w / h;
+  const h = canvas.clientHeight; r.setPixelRatio(dpr); r.setSize(S.w, h, false); pic.size(Math.round(S.w * dpr), Math.round(h * dpr), small || pic.lite ? 2 : 4); cam.aspect = S.w / h;
 }
 const mix = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, -1).normalize(), Math.PI), show = new THREE.Quaternion(), col = C("#000"), ha = {}, hb = {};
 const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 
 function frame(S) {
   const h = canvas.clientHeight, narrow = S.narrow;
-  const now = performance.now(); if (next > 5) (pace ||= pacer((q) => { dpr = q; pic.lite = q < .9; resize(S); }, dpr, .75))(now - then); then = now;
+  const now = performance.now(); if (next > 5) (pace ||= pacer((q) => { dpr = q; pic.lite = q < .9; quality(small || pic.lite); resize(S); /* slow computers: no lens blur, simpler edges and shadows */ }, dpr, .7))(now - then); then = now;
   // scroll position to page position; a turn takes a screen and a half
   let turn = 0; box.forEach((b, i) => { if (i < 6) turn += clamp((S.y - (b.top + b.len - S.h * 1.5)) / (S.h * 1.5)); });
   open = S.still || scrollY > S.h * .4 ? 1 : Math.min(1, open + S.dt / 2.8);

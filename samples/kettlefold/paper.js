@@ -73,6 +73,7 @@ export const U = { // shared by every sheet
   uGrain: { value: null }, uShadow: { value: null }, uSM: { value: new THREE.Matrix4() }, uL: { value: new THREE.Vector3(0, 1, 0) }, uLX: { value: new THREE.Vector3() }, uLY: { value: new THREE.Vector3() }, uSpan: { value: new THREE.Vector3(1, 1, 1) },
   uKey: { value: C("#fff") }, uSky: { value: C("#fff") }, uBounce: { value: C("#fff") }, uSoft: { value: .1 }, uGlow: { value: 0 },
   uLamp: { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, 0, 0, 0)) }, uLampC: { value: C("#ffb347") },
+  uV: { value: Array.from({ length: 14 }, (_, i) => new THREE.Vector2(Math.cos(i * 2.3999632), Math.sin(i * 2.3999632)).multiplyScalar(Math.sqrt(i + .5))) }, // where the shadow is sampled, worked out once
 };
 const VERT = `attribute vec2 aux;varying vec3 vC,vN,vW;varying vec2 vUv,vA;
 void main(){vC=color;vUv=uv;vA=aux;mat4 m=modelMatrix;
@@ -82,18 +83,18 @@ m=modelMatrix*instanceMatrix;
 vec4 w=m*vec4(position,1.);vW=w.xyz;vN=mat3(m)*normal;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FRAG = `#include <packing>
 varying vec3 vC,vN,vW;varying vec2 vUv,vA;
-uniform sampler2D uGrain,uShadow;uniform mat4 uSM;uniform vec3 uL,uLX,uLY,uSpan,uKey,uSky,uBounce,uLampC,uTint;uniform float uSoft,uGlow,uOpen;uniform vec4 uLamp[${LAMPS}];
+uniform sampler2D uGrain,uShadow;uniform mat4 uSM;uniform vec3 uL,uLX,uLY,uSpan,uKey,uSky,uBounce,uLampC,uTint;uniform float uSoft,uGlow,uOpen;uniform vec2 uV[14];uniform ivec2 uTaps;uniform vec4 uLamp[${LAMPS}];
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-vec2 vogel(float i,float n,float a){float t=i*2.3999632+a;return sqrt((i+.5)/n)*vec2(cos(t),sin(t));}
 float lit(vec3 p,vec3 n,float skip){
  vec3 s=(uSM*vec4(p,1.)).xyz;if(s.x<.002||s.x>.998||s.y<.002||s.y>.998||s.z>1.)return 1.;
  float a=ign(gl_FragCoord.xy)*6.2831853,nl=max(abs(dot(n,uL)),.18);vec2 slope=clamp(vec2(dot(n,uLX),dot(n,uLY))/nl,-3.5,3.5)*sign(dot(n,uL)); // how depth changes along this sheet
+ float ca=cos(a),sa=sin(a),nA=float(uTaps.x),nB=float(uTaps.y);mat2 turn=mat2(ca,sa,-sa,ca);
  float z=s.z-(.007+skip)/uSpan.z,sum=0.,hit=0.;vec2 r=uSoft*1.9/uSpan.xy;
- for(int i=0;i<TAPS_A;i++){vec2 o=vogel(float(i),float(TAPS_A),a);float d=unpackRGBAToDepth(textureLod(uShadow,s.xy+o*r,0.)),q=z+min(0.,dot(o*uSoft*1.9,slope)/uSpan.z);if(d<q){sum+=d;hit+=1.;}}
- if(hit<.5)return 1.;
+ mat2 ta=turn/sqrt(nA);for(int i=0;i<uTaps.x;i++){vec2 o=ta*uV[i];float d=unpackRGBAToDepth(textureLod(uShadow,s.xy+o*r,0.)),q=z+min(0.,dot(o*uSoft*1.9,slope)/uSpan.z);if(d<q){sum+=d;hit+=1.;}}
+ if(hit<.5)return 1.;if(hit>nA-.5)return 0.; // fully in the light, fully in the shade
  float pen=clamp((z-sum/hit)*uSpan.z*uSoft,.006,uSoft*1.9),l=0.;
- for(int i=0;i<TAPS_B;i++){vec2 o=vogel(float(i),float(TAPS_B),a+1.)*pen;l+=step(z+dot(o,slope)/uSpan.z-pen*.05/uSpan.z,unpackRGBAToDepth(textureLod(uShadow,s.xy+o/uSpan.xy,0.)));}
- return l/float(TAPS_B);}
+ mat2 tb=turn*(pen/sqrt(nB));for(int i=0;i<uTaps.y;i++){vec2 o=tb*uV[i];l+=step(z+dot(o,slope)/uSpan.z-pen*.05/uSpan.z,unpackRGBAToDepth(textureLod(uShadow,s.xy+o/uSpan.xy,0.)));}
+ return l/nB;}
 void main(){
  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;
  vec2 g=vUv*1.05;float h=texture2D(uGrain,g).r,hx=texture2D(uGrain,g+vec2(.004,0.)).r,hy=texture2D(uGrain,g+vec2(0.,.004)).r;
@@ -110,12 +111,12 @@ void main(){
  vec3 col=alb*(key+amb+lamp*uGlow);
  col+=vC*vA.x*max(uGlow,.0)*2.4;
  gl_FragColor=vec4(col,1.);}`;
-let taps = [10, 20];
+const FULL = { value: new THREE.Vector2(8, 14) }, FEW = { value: new THREE.Vector2(5, 9) };
 export function paper(extra = {}, few = false) {
   U.uGrain.value ||= fibres();
-  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, defines: { TAPS_A: few ? 5 : taps[0], TAPS_B: few ? 9 : taps[1] }, uniforms: { ...U, uOpen: { value: 1 }, uTint: { value: C("#fff") } }, ...extra });
+  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, vertexColors: true, uniforms: { ...U, uTaps: few ? FEW : FULL, uOpen: { value: 1 }, uTint: { value: C("#fff") } }, ...extra });
 }
-export const quality = (low) => { taps = low ? [6, 9] : [8, 14]; };
+export const quality = (low) => { FULL.value.set(...(low ? [5, 8] : [8, 14])); FEW.value.set(...(low ? [4, 6] : [5, 9])); };
 
 /* ---- pop-up mechanisms. phi is half the opening angle of the two pages, a right angle when the book lies flat ---- */
 const bx = new THREE.Vector3(), by = new THREE.Vector3(), bz = new THREE.Vector3();

@@ -34,13 +34,13 @@ export function glide() {
     history.replaceState(null, "", a.hash); to.tabIndex = -1; to.style.outline = "none"; to.focus({ preventScroll: true });
   });
 }
-/* Lowers the drawing size when frames come late, and puts it back for a while if that did not help. */
+/* Lowers the drawing size when frames come late, and puts it back if that did not help. It gives up after two failed tries. */
 export function pacer(apply, size, min = .75) {
-  let ms = 16, n = 0, before = 0, old = size;
+  let ms = 16, n = 0, before = 0, old = size, tries = 0;
   return (raw) => {
-    if (raw > 150) return; ms += (raw - ms) * .07; if (++n < 45) return;
-    if (before && ms > before * .94) { size = old; before = 0; n = -600; apply(size); return; }
-    if (ms > 20 && size > min) { before = ms; old = size; size = Math.max(min, size * .8); apply(size); n = 0; } else before = 0;
+    if (raw > 150 || tries > 1) return; ms += (raw - ms) * .07; if (++n < 50) return;
+    if (before && ms > before * .92) { size = old; before = 0; n = -900; tries++; apply(size); return; }
+    if (ms > 20 && size > min) { before = ms; old = size; size = Math.max(min, size * .65); apply(size); n = 0; } else before = 0;
   };
 }
 /* Draws everything once into a single pixel, so nothing has to be prepared in the middle of a scroll. */

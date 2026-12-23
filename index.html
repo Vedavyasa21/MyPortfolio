@@ -133,6 +133,7 @@ em{font-family:var(--sf);font-style:italic;font-weight:400}
 /* videos: horizontal 3D strip */
 #videos{overflow:hidden}
 .v-track{display:flex;gap:clamp(1rem,2vw,1.8rem);padding:0 clamp(1rem,4vw,3.5rem);width:max-content;perspective:1400px}
+.card .dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;will-change:opacity}
 .vcard{position:relative;width:clamp(220px,22vw,330px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;flex:none;transform-style:preserve-3d;background:var(--g);cursor:pointer;will-change:transform}
 .vcard::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(10,4,12,.85))}
 .vcard .no{position:absolute;top:1rem;left:1.1rem;font-family:var(--d);font-weight:900;font-size:4.5rem;line-height:.8;color:rgba(255,255,255,.22);z-index:1}
@@ -400,7 +401,9 @@ em{font-family:var(--sf);font-style:italic;font-weight:400}
   var cards = gsap.utils.toArray('.card');
   cards.forEach(function(c, i){
     var next = cards[i + 1]; if (!next) return;
-    gsap.fromTo(c, { scale: 1, filter: 'brightness(1)' }, { scale: .92, filter: 'brightness(.5)', ease: 'none', immediateRender: false, scrollTrigger: { trigger: next, start: 'top 75%', end: 'top 15%', scrub: true } });
+    gsap.fromTo(c, { scale: 1 }, { scale: .92, ease: 'none', immediateRender: false, scrollTrigger: { trigger: next, start: 'top 75%', end: 'top 15%', scrub: true } });
+    var dim = document.createElement('i'); dim.className = 'dim'; c.appendChild(dim);
+    gsap.fromTo(dim, { opacity: 0 }, { opacity: .5, ease: 'none', immediateRender: false, scrollTrigger: { trigger: next, start: 'top 75%', end: 'top 15%', scrub: true } });
   });
   gsap.utils.toArray('.browser img').forEach(function(img){
     var card = img.closest('.card');
@@ -553,11 +556,20 @@ const ink0 = col('#2b0d26'), ink1 = col('#ffe9dc');
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clock = new THREE.Clock(), pos = new THREE.Vector3(), mid = new THREE.Vector3();
 let p = 0, sc = 1;
-function loop() {
+// slow computers: draw the scene smaller, unless that does not help
+let pr = renderer.getPixelRatio(), before = 0, ms = 16, seen = 0, last = 0, settled = false;
+function pace(now) {
+  const raw = now - last; last = now; if (settled || raw > 150) return;
+  ms += (raw - ms) * .07; if (++seen < 50) return;
+  if (before) { if (ms > before * .92) { pr /= .7; renderer.setPixelRatio(pr); } settled = true; return; }
+  if (ms > 20) { before = ms; seen = 0; pr *= .7; renderer.setPixelRatio(pr); }
+}
+function loop(now) {
   requestAnimationFrame(loop);
   const st = window.heroState || { p: 0, show: 1 };
   canvas.style.opacity = st.show;
-  if (st.show <= .001) return; // off-screen: skip rendering
+  if (st.show <= .001) { last = 0; return; } // off-screen: skip rendering
+  pace(now || 0);
   const t = clock.getElapsedTime();
   p += (st.p - p) * .12;
   U.uP.value = p; U.uTime.value = t;

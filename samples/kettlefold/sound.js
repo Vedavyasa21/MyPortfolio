@@ -10,7 +10,7 @@ function seamless(b) {
   return o;
 }
 async function load() {
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); // iPhones allow this only straight after the tap
   const get = async (name) => { const r = await fetch(`${DIR}${name}.mp3`); if (!r.ok) throw new Error(`${name}: ${r.status}`); return ctx.decodeAudioData(await r.arrayBuffer()); };
   const [a, b] = await Promise.all([Promise.all(LOOPS.map(get)), Promise.all(SHEETS.map(get))]);
   a.forEach((buf, i) => { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = seamless(buf); s.loop = true; g.gain.value = 0; s.connect(g).connect(ctx.destination); s.start(); bed[LOOPS[i]] = g.gain; }); sheet = b;
