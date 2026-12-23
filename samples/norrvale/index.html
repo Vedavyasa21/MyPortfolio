@@ -35,7 +35,7 @@ h2{font-size:clamp(2.4rem,5vw,5.4rem)}
 <link rel="stylesheet" href="/samples/film.css">
 </head><body>
 <script type="module">
-import { THREE, boot, makeRenderer, at, atColor, clamp, lerp, smooth, damp, inMark, rng } from "/samples/core.js";
+import { THREE, boot, makeRenderer, at, atColor, clamp, lerp, smooth, damp, inMark, rng, setVar, warm } from "/samples/core.js";
 const MARK = [ // a house with an open door
   [[475, 0], [950, 420], [0, 420]], [[130, 420], [370, 420], [370, 900], [130, 900]],
   [[580, 420], [820, 420], [820, 900], [580, 900]], [[370, 420], [580, 420], [580, 560], [370, 560]],
@@ -107,10 +107,10 @@ function target(c, k, S) { // [height, accent]
 }
 const M = new THREE.Matrix4();
 function frame(S) {
-  if (!renderer) init(S);
+  if (!renderer) { init(S); warm(renderer, scene, camera); }
   const { stage, t } = S, i0 = Math.min(5, Math.floor(stage)), i1 = Math.min(5, i0 + 1), f = stage - i0;
   atColor(SKY, stage, sky); atColor(INK, stage, ink); scene.background.copy(sky); scene.fog.color.copy(sky); const ff = smooth(clamp(stage - 4)); scene.fog.near = lerp(34, 120, ff); scene.fog.far = lerp(92, 260, ff);
-  const st = document.documentElement.style; st.setProperty("--bg", "#" + sky.getHexString()); st.setProperty("--ink", "#" + ink.getHexString());
+  setVar("--bg", "#" + sky.getHexString()); setVar("--ink", "#" + ink.getHexString());
   const L = at(LIGHT, stage); sun.position.set(L[0], L[1], L[2]).multiplyScalar(1.6); sun.intensity = L[3]; hemi.intensity = L[4]; uni.uNight.value = L[5]; uni.uTime.value = t; atColor(SUN, stage, sun.color); hemi.color.copy(sky).lerp(clay, .5 * (1 - L[5]));
   ground.material.color.copy(sky).multiplyScalar(lerp(.93, .85, L[5])); ground.material.emissive.copy(sky).multiplyScalar(L[5] * .55);
   const k = at(S.narrow ? CAMT : CAMW, stage), w = (n) => Math.max(0, 1 - Math.abs(stage - n));
@@ -133,7 +133,7 @@ function frame(S) {
   }
   mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
   const cp = cars.geometry.attributes.position; carD.forEach((c, i) => { const u = ((((c.o + c.s * t) % G) + G) % G) - G / 2; cp.setXYZ(i, c.ax ? u : c.l, .12, c.ax ? c.l : u); }); cp.needsUpdate = true; cars.material.opacity = lerp(.35, 1, L[5]);
-  if (!document.documentElement.hasAttribute("data-covered")) renderer.render(scene, camera);
+  renderer.render(scene, camera);
 }
 function resize(S) { if (!renderer) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 const photo = (f, t) => `<img src="/samples/norrvale/${f}.jpg" alt="">${t}`;

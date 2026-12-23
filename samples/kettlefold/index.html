@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kettlefold | Tea in a pop-up book</title>
+<meta name="description" content="Concept website for Kettlefold, a made-up tea brand that sells four teas inside a pop-up book.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 27 2 21V6l14 6z" fill="%23d91f66"/><path d="M16 27l14-6V6l-14 6z" fill="%230b7f86"/></svg>'>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#ffb21c;--ink:#1f2168;--on:#ffb21c;--pad:clamp(1.25rem,4.5vw,5rem);--text:"Anek Latin",sans-serif}
+html{background:var(--bg)}
+body{color:var(--ink);font-family:var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip;transition:color .5s}
+a{color:inherit}:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:4px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;touch-action:pan-y}
+main{position:relative;z-index:2;pointer-events:none}
+section{position:relative;height:calc(var(--h)*1vh)}
+.pin{position:sticky;top:0;height:100vh;height:100svh;padding:6rem var(--pad) 3rem;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.5rem}
+.pin>*{max-width:min(31vw,29rem)}
+.on .pin>*{pointer-events:auto}
+.top{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:1.9rem;padding:1.4rem var(--pad);font-weight:600;font-size:1.05rem}
+.top a{text-decoration:none}.top a:not(.logo,.go):hover{text-decoration:underline;text-underline-offset:5px}
+.logo{font:400 1.65rem Shrikhand,serif;margin-right:auto}
+.go,.btn{background:var(--ink);color:var(--on);padding:.72rem 1.25rem .62rem;border-radius:4px;transition:background .5s,color .5s}
+#sound{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:.4rem 0}
+h1,h2{font-family:Shrikhand,serif;font-weight:400;line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(3.6rem,7.6vw,8.2rem)}h2{font-size:clamp(2.7rem,4.9vw,5.2rem)}
+p{font-size:clamp(1.08rem,1.35vw,1.32rem);line-height:1.45;font-weight:500}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1.1rem;font-size:clamp(1rem,1.15vw,1.12rem);line-height:1.35}dt{font-weight:700}dd{font-weight:500}
+/* the paper tab */
+.tab{display:grid;gap:.5rem;width:100%;font-weight:700;font-size:1.1rem}
+.tab input{appearance:none;width:100%;height:44px;background:none;cursor:grab;touch-action:pan-y}
+.tab input:active{cursor:grabbing}
+.tab input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 24%,transparent)}
+.tab input::-moz-range-track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 24%,transparent)}
+.tab input::-webkit-slider-thumb{appearance:none;width:64px;height:40px;margin-top:-15px;border-radius:4px 20px 20px 4px;background:var(--ink)}
+.tab input::-moz-range-thumb{border:0;width:64px;height:40px;border-radius:4px 20px 20px 4px;background:var(--ink)}
+.order{display:grid;gap:1.1rem;width:100%}
+.order label{display:grid;gap:.4rem;font-weight:700;font-size:1.05rem}
+.order input{font:500 1.3rem var(--text);color:inherit;background:none;border:0;border-bottom:3px solid var(--ink);padding:.35rem 0;width:100%;border-radius:0}
+.order input::placeholder{color:inherit;opacity:.62}
+.count{display:flex;align-items:center;gap:.9rem;font-weight:700;font-size:1.25rem}
+.count button{font:700 1.5rem/1 var(--text);width:46px;height:46px;border:3px solid var(--ink);border-radius:4px;background:none;color:inherit;cursor:pointer}
+.count output{min-width:8.5rem;text-align:center}
+.btn{display:inline-block;border:0;font:700 1.15rem var(--text);text-decoration:none;padding:1rem 1.6rem .9rem;width:fit-content}.btn:hover,.go:hover{opacity:.88}
+.foot{font-size:1rem}
+@media(max-width:799px){
+  .top{gap:1.1rem;padding-block:1rem}.go{display:none}
+  .pin{justify-content:flex-start;padding:4.7rem var(--pad) 1.4rem;gap:.8rem}.pin>*{max-width:none}
+  .tab{margin-top:auto}h1{font-size:clamp(3.4rem,17vw,5rem);max-width:6ch}h2{font-size:clamp(2.35rem,11vw,3.4rem)}p{font-size:1.08rem;line-height:1.36}dl{gap:.15rem .9rem}
+}
+.top nav{display:flex;gap:1.9rem}
+@media(max-width:799px){.top nav{display:none}}
+</style>
+<link rel="modulepreload" href="/samples/lib/three.module.js"><link rel="modulepreload" href="/samples/lib/three.core.js"><link rel="modulepreload" href="/samples/kettlefold/letters.js">
+<script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
+</head><body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<header class="top"><a class="logo" href="#s0">Kettlefold</a><nav aria-label="Pages"><a href="#s1">Darjeeling</a><a href="#s2">Assam</a><a href="#s3">Monsoon</a><a href="#s4">Nilgiri</a></nav><button id="sound" type="button">Turn sound on</button><a class="go" href="#s6">Get the book</a></header>
+<main>
+  <section id="s0" style="--h:190"><div class="pin"><h1>Tea that unfolds</h1><p>Four Indian teas, tucked into a pop-up book. Turn the page, pull the tab, put the kettle on.</p></div></section>
+  <section id="s1" style="--h:300"><div class="pin"><h2>First pick of the year</h2><p>The bushes sleep all winter. The first new leaves are small, pale and full of flowers.</p><dl><dt>Picked</dt><dd>March and April</dd><dt>Steep</dt><dd>Three minutes, like a green tea</dd><dt>Milk</dt><dd>Please don't</dd></dl><label class="tab">Raise the sun<input type="range" min="0" max="100" value="0"></label></div></section>
+  <section id="s2" style="--h:300"><div class="pin"><h2>Strong enough for milk</h2><p>Grown on the flat, hot plain beside the Brahmaputra. Dark, malty and hard to overbrew.</p><dl><dt>Picked</dt><dd>May and June</dd><dt>Steep</dt><dd>Five minutes, properly hot</dd><dt>Milk</dt><dd>Yes, and a biscuit</dd></dl><label class="tab">Row across<input type="range" min="0" max="100" value="0"></label></div></section>
+  <section id="s3" style="--h:300"><div class="pin"><h2>For when it pours</h2><p>Our rainy-day chai: Assam leaf with ginger, cardamom and black pepper. Best under a tin roof.</p><dl><dt>Blend</dt><dd>Four things, no flavouring</dd><dt>Simmer</dt><dd>Until it nearly escapes the pan</dd><dt>Milk</dt><dd>Half and half</dd></dl><label class="tab">Make it rain<input type="range" min="0" max="100" value="0"></label></div></section>
+  <section id="s4" style="--h:300"><div class="pin"><h2>Picked in the cold</h2><p>On the coldest nights of the year the leaves turn sweet. They have to come in before the sun does.</p><dl><dt>Picked</dt><dd>December and January, before dawn</dd><dt>Steep</dt><dd>Three minutes</dd><dt>Milk</dt><dd>Try it without first</dd></dl><label class="tab">Light the lamps<input type="range" min="0" max="100" value="0"></label></div></section>
+  <section id="s5" style="--h:300"><div class="pin"><h2>The last page is yours</h2><p>One spoon of leaf for each cup, and one more for luck. Warm the pot first. Then wait, which is the hard part.</p><label class="tab">Pour the tea<input type="range" min="0" max="100" value="0"></label></div></section>
+  <section id="s6" style="--h:130"><div class="pin"><h2>Put a name on it</h2><form class="order" onsubmit="return false"><label>Who is it for?<input id="who" type="text" maxlength="14" placeholder="Type a name" autocomplete="off"></label><div class="count"><button type="button" id="less" aria-label="One book fewer">&minus;</button><output id="many" aria-live="polite">1 book, ₹1,450</output><button type="button" id="more" aria-label="One book more">+</button></div></form><a class="btn" id="buy" href="mailto:hello@kettlefold.example">Order by email</a><p class="foot">Kettlefold is a made-up tea brand, so nothing is for sale. <a href="/">Concept site by Veda Vyasa</a></p></div></section>
+</main>
+<script type="module" src="/samples/kettlefold/main.js"></script>
+</body></html>

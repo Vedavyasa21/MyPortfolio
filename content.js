@@ -163,6 +163,8 @@ window.CONTENT = {
         note: 'AI-first social media agency. Editorial type, flowing line art, clear services and process.', tags: ['Brand identity', 'Website', 'Content'] },
       { name: 'Bold Bloom', url: 'https://boldbloom.in', img: 'assets/work/boldbloom.jpg', kind: 'E-commerce', year: '2026',
         note: 'Beauty brand storefront. Warm palette, serif display type, shop, ritual and order tracking.', tags: ['Redesign', 'E-commerce UI', 'Campaign creatives'] },
+      { name: 'Kettlefold', url: 'samples/kettlefold/', cta: 'View sample', img: 'assets/work/kettlefold.jpg', kind: 'Shop concept', year: '2026',
+        note: 'Sample site for a made-up tea brand. A 3D pop-up book turns its pages as you scroll, with paper tabs to pull and sound for every page.', tags: ['Concept', '3D paper', 'Interactive'] },
       { name: 'Norrvale', url: 'samples/norrvale/', cta: 'View sample', img: 'assets/work/norrvale.jpg', kind: 'Real estate concept', year: '2026',
         note: 'Sample site for a made-up property developer. A 3D city that grows, changes light and turns to night as you scroll.', tags: ['Concept', '3D website', 'Real estate'] },
       { name: 'Ferrin', url: 'samples/ferrin/', cta: 'View sample', img: 'assets/work/ferrin.jpg', kind: 'Product concept', year: '2026',

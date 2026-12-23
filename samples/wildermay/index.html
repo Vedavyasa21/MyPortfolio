@@ -45,7 +45,7 @@ p{font-size:clamp(1.05rem,1.250vw,1.250rem);line-height:1.5;max-width:24rem;font
   <section id="s6" class="end" style="--h:150"><div class="pin"><h2>Come and smell them</h2><div><a class="btn" href="mailto:shop@wildermay.example">shop@wildermay.example</a><p class="foot" style="margin-top:1rem">Wildermay is a made-up florist. <a href="/">Concept site by Veda Vyasa</a></p></div></div></section>
 </main>
 <script type="module">
-import { THREE, run, at, atColor, clamp, lerp, smooth, damp, makeRenderer, rng } from "/samples/core.js";
+import { THREE, run, at, atColor, clamp, lerp, smooth, damp, makeRenderer, rng, setVar, warm } from "/samples/core.js";
 const R = rng(11), TAU = Math.PI * 2, GA = 2.39996, C = (c) => new THREE.Color(c), small = innerWidth < 800;
 const BG = ["#cdbcff", "#a5e6cc", "#0f4a3c", "#2f5bff", "#ffc2d4", "#ffdf85", "#ffb38f"].map(C), INK = ["#2a0f3d", "#3a0712", "#ffe9f4", "#fffbe6", "#4a0a2c", "#4a1030", "#3d1030"].map(C);
 let renderer, scene, camera, key, hemi;
@@ -158,8 +158,8 @@ function init(S) {
 }
 const bg = C("#000"), ink = C("#000"), O = new THREE.Object3D(), CAM = [[0, 0, 13, 0], [0, 0, 13, 0], [0, 0, 13, 0], [0, 0, 13, 0], [0, 0, 13, 0], [0, .3, 13, 0], [0, 2.5, 8.5, 1.5]];
 function frame(S) {
-  if (!renderer) init(S);
-  const { stage, t } = S, tall = S.narrow; atColor(BG, stage, bg); atColor(INK, stage, ink); scene.background.copy(bg); const st = document.documentElement.style; st.setProperty("--bg", "#" + bg.getHexString()); st.setProperty("--ink", "#" + ink.getHexString());
+  if (!renderer) { init(S); warm(renderer, scene, camera); }
+  const { stage, t } = S, tall = S.narrow; atColor(BG, stage, bg); atColor(INK, stage, ink); scene.background.copy(bg); setVar("--bg", "#" + bg.getHexString()); setVar("--ink", "#" + ink.getHexString());
   const k = at(CAM, stage); camera.position.set(k[0] + S.mouse.x * .35, k[1] + S.mouse.y * .25, k[2]); camera.lookAt(0, k[3], 0);
   const intro = smooth(clamp((t - .2) / 2.4)) || (S.still ? 1 : 0);
   loose.forEach((f, i) => { f.group.visible = stage < 1; const [x, y, z, s] = f.at, out = smooth(clamp(stage * 1.2)); f.open((S.still ? 1 : clamp(intro * 1.25 - i * .12)) * (1 - out * .7)); f.group.scale.setScalar(s * (tall ? .58 : 1) * (.55 + .45 * (S.still ? 1 : intro)));
@@ -170,9 +170,9 @@ function frame(S) {
     f.head.rotation.set((f.kind === "tulip" ? -1.02 : -.34) - S.mouse.y * .12, (f.kind === "tulip" ? .1 : -.22) + S.mouse.x * .15, (S.p[n] - .5) * (f.kind === "tulip" ? .3 : .9)); });
   { const d = stage - 5; bouquet.visible = Math.abs(d) < 1; if (bouquet.visible) { bouquet.position.set(tall ? .1 : 2.6, (tall ? .75 : .35) - (1 - smooth(clamp(1 + d * 1.15))) * 10 + smooth(clamp(d * 1.2)) * 10, 0); bouquet.scale.setScalar(tall ? .72 : 1.28); bouquet.rotation.set(.1, (S.p[5] - .5) * 1 + S.mouse.x * .35 + Math.sin(t * .4) * .06, -.08);
     bunch.forEach((f) => { f.bt = damp(f.bt, 1, 2.2, S.dt); f.grow = damp(f.grow, 1, 4.5, S.dt); f.open(f.bt * .97); f.group.scale.setScalar(f.size * Math.max(.001, f.grow)); f.group.position.copy(f.home).multiplyScalar(1 + (1 - f.grow) * .5); f.stem.visible = f.grow > .5; }); } }
-  const land = smooth(clamp((stage - 5) * 1.15)); meadow.visible = stage > 5; meadow.position.y = -1.9 - (1 - land) * 9; field.uT.value = S.still ? 0 : t; scene.fog.color.copy(bg); scene.fog.near = stage > 5 ? 13 : 200; scene.fog.far = stage > 5 ? 36 : 300; key.castShadow = stage < 5.9;
+  const land = smooth(clamp((stage - 5) * 1.15)); meadow.visible = stage > 5; meadow.position.y = -1.9 - (1 - land) * 9; field.uT.value = S.still ? 0 : t; scene.fog.color.copy(bg); scene.fog.near = stage > 5 ? 13 : 200; scene.fog.far = stage > 5 ? 36 : 300; key.shadow.intensity = key.shadow.autoUpdate = stage < 5.9 ? 1 : 0; // turning the light itself off would rebuild every material
   { const wave = Math.sin(clamp(stage % 1) * Math.PI), f = petalsFall; f.visible = wave > .01 || stage > 5; if (f.visible) { f.seed.forEach((q, i) => { const fall = (q[1] * 12 + t * (.5 + q[3] * .5) + stage * 9) % 12; O.position.set((q[0] - .5) * 15 + Math.sin(t + q[2] * 9) * .5, 6 - fall, -3 + q[2] * 7); O.rotation.set(t * (q[0] + .3) + stage * 4, q[1] * 9 + t * .5, q[2] * 9 + t * q[3]); O.scale.setScalar((.16 + q[3] * .2) * Math.max(wave, stage > 5.9 ? .7 : 0)); O.updateMatrix(); f.setMatrixAt(i, O.matrix); }); f.instanceMatrix.needsUpdate = true; } }
-  if (!document.documentElement.hasAttribute("data-covered")) renderer.render(scene, camera);
+  renderer.render(scene, camera);
 }
 function resize(S) { if (!renderer) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = S.narrow ? 38 : 32; camera.updateProjectionMatrix(); }
 run({ frame, resize });

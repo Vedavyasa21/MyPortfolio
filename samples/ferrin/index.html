@@ -69,8 +69,8 @@ fieldset{border:0;display:flex;gap:.6rem}legend{font-weight:600;margin-bottom:.7
   <section id="s5" class="end" style="--h:130"><div class="pin"><div><h2>Wear it first</h2><p style="margin:1rem 0 1.4rem">Write to us and we will hold one from the first batch.</p><a class="btn" href="mailto:hello@ferrin.example">hello@ferrin.example</a><p style="margin-top:1.6rem">Ferrin is a made-up brand.<br><a href="/">Concept site by Veda Vyasa</a></p></div></div></section>
 </main>
 <script type="module">
-import { THREE, clamp, lerp, smooth, damp, at, atColor, makeRenderer } from "/samples/core.js";
-import { buildWatch, studioLight } from "./watch.js";
+import { THREE, clamp, lerp, smooth, damp, at, atColor, makeRenderer, setVar, warm, glide, pacer } from "/samples/core.js";
+import { buildWatch, studioLight } from "/samples/ferrin/watch.js";
 
 const LOOKS = {
   Ember: { theme: "#ff5c1f", word: "#fff3e8", dial: "#23201e", dialEdge: "#0f0d0c", mark: "#f7f0e6", accent: "#ff5c1f", strap: "#191716" },
@@ -108,16 +108,17 @@ const INK = ["#1b0f08", "#1b0f08", "#f5efe9", "#f5efe9", "#1b0f08", "#f5efe9"].m
 const theme = new THREE.Color(look.theme), themeT = theme.clone(), bg = new THREE.Color(), ink = new THREE.Color(), v = new THREE.Vector3(), mouse = new THREE.Vector2(), mouseT = new THREE.Vector2();
 addEventListener("pointermove", (e) => mouseT.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2));
 let spin = 0, spinV = 0;
-$("#looks").addEventListener("change", (e) => { look = LOOKS[e.target.value]; themeT.set(look.theme); spinV = still ? 0 : 9; watch.setLook(look); document.documentElement.style.setProperty("--word", look.word); });
+$("#looks").addEventListener("change", (e) => { look = LOOKS[e.target.value]; themeT.set(look.theme); spinV = still ? 0 : 9; watch.setLook(look); setVar("--word", look.word); });
 
 let box = [], y = scrollY, last = performance.now(), t = 0, gear = 0; const p = secs.map(() => 0);
 function measure() { box = secs.map((e) => [e.offsetTop, e.offsetHeight]); const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener("resize", measure); measure(); document.fonts.ready.then(measure);
 
+glide(); warm(renderer, scene, camera); const pace = pacer((q) => { renderer.setPixelRatio(q); measure(); }, renderer.getPixelRatio());
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); pace(now - last);
   const dt = Math.min(0.05, (now - last) / 1000), y0 = y; last = now; t += dt;
-  y = Math.abs(scrollY - y) < 0.2 ? scrollY : damp(y, scrollY, 7, dt); mouse.x = damp(mouse.x, mouseT.x, 4, dt); mouse.y = damp(mouse.y, mouseT.y, 4, dt);
+  y = Math.abs(scrollY - y) < 0.2 ? scrollY : damp(y, scrollY, 14, dt); mouse.x = damp(mouse.x, mouseT.x, 4, dt); mouse.y = damp(mouse.y, mouseT.y, 4, dt);
   let stage = 0;
   box.forEach(([top, len], i) => { const hold = len - innerHeight; p[i] = clamp((y - top) / Math.max(1, hold)); if (i < box.length - 1 && y >= top) stage = i + clamp((y - top - hold) / innerHeight); });
   stage = Math.min(stage, 5); const tall = narrow(), near = (n) => clamp(1 - Math.abs(stage - n));
@@ -125,7 +126,7 @@ function frame(now) {
 
   // colours
   theme.lerp(themeT, 1 - Math.exp(-5 * dt)); atColor([theme, PAPER, DARK, DARK, theme, DARK], stage, bg); atColor(INK, stage, ink);
-  const st = document.documentElement.style; st.setProperty("--bg", "#" + bg.getHexString()); st.setProperty("--ink", "#" + ink.getHexString()); st.setProperty("--theme", "#" + theme.getHexString());
+  setVar("--bg", "#" + bg.getHexString()); setVar("--ink", "#" + ink.getHexString()); setVar("--theme", "#" + theme.getHexString());
 
   // the giant name sits behind the watch at the start, and its letters drop away one by one
   const gone = smooth(clamp(stage * 1.6)); letters.forEach((l, i) => (l.style.transform = `translateY(${(-110 * clamp(gone * 1.5 - i * .1)).toFixed(2)}vh)`)); $("#word").style.visibility = gone < 1 ? "visible" : "hidden";

@@ -36,7 +36,7 @@ h2{font-size:clamp(3rem,min(8.6vw,17vh),10rem)}
 <script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
 </head><body>
 <script type="module">
-import { THREE, boot, makeRenderer, at, atColor, clamp, lerp, smooth, damp, inMark, loadImage, rng } from "/samples/core.js";
+import { THREE, boot, makeRenderer, at, atColor, clamp, lerp, smooth, damp, inMark, loadImage, rng, setVar } from "/samples/core.js";
 const MARK = [Array.from({ length: 60 }, (_, i) => { // a heart
   const t = i / 60 * Math.PI * 2; return [475 + 29 * 16 * Math.sin(t) ** 3, 395 - 29 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; })];
 const N = innerWidth < 800 ? 420 : 860, TAU = Math.PI * 2;
@@ -143,7 +143,7 @@ function frame(S) {
   if (!ready) return;
   const i0 = Math.min(5, Math.floor(S.stage)), i1 = Math.min(5, i0 + 1), f = S.stage - i0;
   atColor(BG, S.stage, bg); atColor(INK, S.stage, ink); scene.background.copy(bg); scene.fog.color.copy(bg); const tw = Math.max(0, 1 - Math.abs(S.stage - 1)); scene.fog.near = lerp(16, 9, tw); scene.fog.far = lerp(60, 36, tw);
-  const st = document.documentElement.style; st.setProperty("--bg", "#" + bg.getHexString()); st.setProperty("--ink", "#" + ink.getHexString());
+  setVar("--bg", "#" + bg.getHexString()); setVar("--ink", "#" + ink.getHexString());
   const c = at(CAM, S.stage); camera.position.set(c[0] + S.mouse.x * .9, c[1] + S.mouse.y * .6, c[2] + (S.narrow ? 2 : 0)); camera.lookAt(c[3], c[4], c[5]); camera.rotateZ(Math.sin(f * Math.PI) * [.12, -.2, 0, .05, 0, 0][i0]);
   camera.updateMatrixWorld(); vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   for (let i = 0; i < N; i++) {

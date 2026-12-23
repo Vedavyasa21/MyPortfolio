@@ -52,10 +52,10 @@ p{font-size:clamp(1.05rem,1.300vw,1.300rem);line-height:1.45;max-width:26rem}
   <section id="s5" class="end" style="--h:150"><div class="pin"><h2>Come up for air</h2><a class="btn" href="mailto:stay@tidewell.example">stay@tidewell.example</a><p class="foot">Tidewell is a made-up lodge. <a href="/">Concept site by Veda Vyasa</a></p></div></section>
 </main>
 <script type="module">
-import { THREE, run, at, atColor, clamp, lerp, smooth, damp, makeRenderer, rng } from "/samples/core.js";
+import { THREE, run, at, atColor, clamp, lerp, smooth, damp, makeRenderer, rng, setVar, warm } from "/samples/core.js";
 const R = rng(23), small = innerWidth < 800, TAU = Math.PI * 2, C = (c) => new THREE.Color(c);
 const uni = { uT: { value: 0 }, uSun: { value: new THREE.Vector3(.12, .16, -1).normalize() }, uDusk: { value: 0 }, uUnder: { value: 0 }, uDeep: { value: 0 }, uFog: { value: C("#35c4c7") } };
-let renderer, scene, camera, snow, sun, hemi, sky; const fishGroups = [], jellies = [];
+let renderer, scene, camera, snow, sun, hemi, sky; const fishGroups = [], jellies = [], corals = [];
 // depth of the camera at each section, in scene units; the last move is the climb back up
 const DEPTH = [[1.5], [-5.6], [-21], [-38], [-66], [1.7]], METRES = [[0], [6], [18], [26], [40], [0]];
 const WATER = ["#3fcfcf", "#27b9c6", "#0f86ad", "#0c4f8c", "#0a1c4d", "#0a1c4d"].map(C), INK = ["#06363f", "#f3fffb", "#f3fffb", "#f3fffb", "#f3fffb", "#fff3ea"].map(C);
@@ -125,7 +125,7 @@ function buildReef() {
   [[merge(branch), 95, 1.15], [merge(tubes), 60, 1.1], [brain, 60, .95], [merge(fan), 55, 1.5]].forEach(([geo, n, size], k) => {
     n = small ? n * .6 | 0 : n; const m = new THREE.InstancedMesh(geo, sunlit(new THREE.MeshStandardMaterial({ roughness: .8, side: k % 2 ? THREE.DoubleSide : THREE.FrontSide })), n);
     for (let i = 0; i < n; i++) { const x = small ? (R() - .5) * 34 : -3.2 + R() * (i < n / 2 ? 18 : 30), v = .29 + .115 * Math.sqrt(R()), [X, Y, Z] = ledge(x, v), s = size * (.55 + R() * 1.1); m.setMatrixAt(i, mat4(X, Y - .06, Z, (R() - .5) * .3, k === 3 ? (R() - .5) * 1 : R() * TAU, (R() - .5) * .3, s)); m.setColorAt(i, PAL[(k + (R() * 3 | 0)) % PAL.length]); }
-    m.frustumCulled = false; scene.add(m);
+    m.frustumCulled = false; m.name = "coral"; scene.add(m); corals.push(m);
   });
 }
 /* fish swim along +Z; the tail sways in the shader */
@@ -175,17 +175,17 @@ function init(S) {
 }
 const ink = C("#000"), fog = C("#000"), P = new THREE.Vector3(), Q0 = new THREE.Vector3(), O = new THREE.Object3D(), PR = new THREE.Vector3(), gauge = document.getElementById("gauge");
 function frame(S) {
-  if (!renderer) init(S);
+  if (!renderer) { init(S); warm(renderer, scene, camera); }
   const { stage, t } = S, near = (n, w = 1.2) => Math.abs(stage - n) < w; uni.uT.value = t + 20;
   const y = at(DEPTH, stage)[0], dive = smooth(clamp((.25 - y) / .5)), deep = smooth(clamp((-34 - y) / 26));
   uni.uUnder.value = dive; uni.uDeep.value = deep; uni.uDusk.value = stage > 4.3 ? 1 : 0;
   atColor(WATER, stage, fog); uni.uFog.value.copy(fog); scene.fog.color.copy(fog); scene.fog.density = dive ? lerp(.032, .04, deep) - .015 * Math.max(0, 1 - Math.abs(stage - 3)) : .004;
-  atColor(INK, stage, ink); document.documentElement.style.setProperty("--ink", "#" + ink.getHexString());
+  atColor(INK, stage, ink); setVar("--ink", "#" + ink.getHexString());
   sun.intensity = lerp(3.1, .25, smooth(clamp((-8 - y) / 50))); hemi.intensity = lerp(1.7, .55, deep); hemi.color.copy(fog).lerp(C("#ffffff"), .55);
   // camera: level above water, tipping down on the way in and up on the way out
   const tilt = at([[-.02], [-.14], [0], [.2], [0], [.02]], stage)[0] + Math.sin(S.stage % 1 * Math.PI) * (stage > 4 ? .75 : stage < 1 ? -.35 : -.12);
   camera.position.set(S.mouse.x * .5 + Math.sin(t * .3) * .15, y + Math.sin(t * .7) * .07, 8 - S.p[1] * 2.5 * (near(1) ? 1 - Math.abs(stage - 1) : 0)); camera.rotation.set(tilt + S.mouse.y * .05, -S.mouse.x * .07, Math.sin(t * .4) * .012 + Math.sin((stage % 1) * Math.PI) * .05, "YXZ"); camera.updateMatrixWorld();
-  sky.position.copy(camera.position); scene.getObjectByName("surface").visible = y > -30;
+  sky.position.copy(camera.position); scene.getObjectByName("surface").visible = y > -30; corals.forEach((m) => { m.visible = dive > 0 && y > -27; }); // nothing is drawn that the water hides
   fishGroups.forEach((f, k) => {
     f.mesh.visible = near(k < 2 ? 1 : 2, 1); if (!f.mesh.visible) return;
     f.seed.forEach((q, i) => {
@@ -196,7 +196,7 @@ function frame(S) {
   jellies.forEach((g) => { g.visible = near(4); const u = g.userData, w = S.narrow ? .5 : 1; g.position.set(u.x * w + Math.sin(t * .25 + u.r) * .5, -66 + u.y + (S.narrow ? .8 : 0) + Math.sin(t * .4 + u.r) * .5 + (S.p[4] - .5) * 3, u.z - (S.narrow ? 3 : 0)); g.rotation.set(Math.sin(t * .3 + u.r) * .22, u.r, Math.cos(t * .27 + u.r) * .22); g.scale.setScalar(u.s * (S.narrow ? .8 : 1)); });
   snow.material.uniforms.uCam.value.copy(camera.position); snow.visible = dive > 0;
   const m = Math.round(at(METRES, stage)[0] + (stage < 4.5 ? S.p[Math.round(stage)] * 4 * (stage > .5 ? 1 : 0) : 0)); gauge.textContent = m + " m"; gauge.style.opacity = m > 0 ? 1 : 0;
-  if (!document.documentElement.hasAttribute("data-covered")) renderer.render(scene, camera);
+  renderer.render(scene, camera);
 }
 function resize(S) { if (!renderer) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = S.narrow ? 62 : 48; camera.updateProjectionMatrix(); snow.material.uniforms.uS.value = h / 900 * renderer.getPixelRatio(); }
 run({ frame, resize });

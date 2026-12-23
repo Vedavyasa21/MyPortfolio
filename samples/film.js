@@ -34,18 +34,21 @@ function seek(f) {
 for (const f of films) f.video.addEventListener("seeked", () => { f.busy = false; f.video.classList.add("ready"); });
 tall.addEventListener("change", () => films.forEach((f) => f.src && load(f)));
 
+// Places are measured only when the page changes size, so scrolling never waits for a layout.
+function measure() { for (const f of films) { const r = f.el.getBoundingClientRect(); f.top = r.top + scrollY; f.len = r.height; } }
+addEventListener("resize", measure); addEventListener("load", measure); document.fonts?.ready.then(measure); new ResizeObserver(measure).observe(document.body); measure();
 let last = performance.now();
 function tick(now) {
-  requestAnimationFrame(tick); const dt = Math.min(0.05, (now - last) / 1000); last = now; let over = false, covered = false; const H = innerHeight;
+  requestAnimationFrame(tick); const dt = Math.min(0.05, (now - last) / 1000); last = now; let over = false, covered = false; const H = innerHeight, Y = scrollY;
   for (const f of films) {
-    const r = f.el.getBoundingClientRect(); if (r.top > H * 3 || r.bottom < -H * 2) continue;
+    const r = { top: f.top - Y, bottom: f.top + f.len - Y, height: f.len }; if (r.top > H * 3 || r.bottom < -H * 2) continue;
     load(f);
-    const want = clamp(-r.top / Math.max(1, r.height - H)); f.p = still || Math.abs(want - f.p) < 0.0004 ? want : f.p + (want - f.p) * (1 - Math.exp(-9 * dt)); seek(f);
-    const e = ease(1 - r.top / H), inset = still ? 0 : (1 - e) * 9; f.frame.style.clipPath = inset > 0.02 ? `inset(${inset}% round ${inset * 4}px)` : "none";
-    f.caps.forEach(([c, a, b]) => { const o = Math.min(a <= 0 ? 1 : ease((f.p - a) / 0.05), b >= 1 ? 1 : ease((b - f.p) / 0.05)); c.style.opacity = o; c.style.visibility = o ? "visible" : "hidden"; if (!still) c.style.transform = `translateY(${((a > 0 && f.p < (a + b) / 2) ? 1 : -1) * (1 - o) * 28}px)`; });
+    const want = clamp(-r.top / Math.max(1, r.height - H)); f.p = still || Math.abs(want - f.p) < 0.0004 ? want : f.p + (want - f.p) * (1 - Math.exp(-14 * dt)); seek(f);
+    const e = ease(1 - r.top / H), inset = still ? 0 : (1 - e) * 9; if (f.inset !== inset) { f.inset = inset; f.frame.style.clipPath = inset > 0.02 ? `inset(${inset}% round ${inset * 4}px)` : "none"; }
+    f.caps.forEach((q) => { const [c, a, b] = q, o = Math.min(a <= 0 ? 1 : ease((f.p - a) / 0.05), b >= 1 ? 1 : ease((b - f.p) / 0.05)); if (q.o === o) return; q.o = o; c.style.opacity = o; c.style.visibility = o ? "visible" : "hidden"; if (!still) c.style.transform = `translateY(${((a > 0 && f.p < (a + b) / 2) ? 1 : -1) * (1 - o) * 28}px)`; });
     if (r.top < 40 && r.bottom > 40) over = true;
     if (r.top <= 0 && r.bottom >= H) covered = true;
   }
-  root.toggleAttribute("data-over-film", over); root.toggleAttribute("data-covered", covered); // pages skip their 3D scene while it is hidden
+  if (root.hasAttribute("data-over-film") !== over) root.toggleAttribute("data-over-film", over); if (root.hasAttribute("data-covered") !== covered) root.toggleAttribute("data-covered", covered); // pages skip their 3D scene while it is hidden
 }
 if (films.length) requestAnimationFrame(tick);

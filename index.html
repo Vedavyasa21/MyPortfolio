@@ -7,6 +7,7 @@
 <meta name="description" content="Freelance video editor and website builder. Reels, product films and promos, plus fast, beautiful websites with motion and 3D.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a0b1f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff8a63'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@200;400;800;900&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -104,7 +105,7 @@ em{font-family:var(--sf);font-style:italic;font-weight:400}
 .svc-in p{font-size:1.15rem;max-width:36ch}
 .svc-in h4{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:500;margin-bottom:.7rem}
 .svc-in li{list-style:none;padding:.32rem 0;border-bottom:1px solid var(--line);font-size:.95rem}
-.peek{position:fixed;z-index:40;width:300px;aspect-ratio:4/3;border-radius:18px;overflow:hidden;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .35s,transform .35s;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.peek{position:fixed;left:0;top:0;z-index:40;width:300px;aspect-ratio:4/3;border-radius:18px;overflow:hidden;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.6);transition:opacity .35s,transform .35s;box-shadow:0 30px 60px rgba(0,0,0,.45)}
 .peek.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .peek img{width:100%;height:100%;object-fit:cover;object-position:top}
 
@@ -239,7 +240,7 @@ em{font-family:var(--sf);font-style:italic;font-weight:400}
   </section>
 
   <section id="work" class="sec">
-    <div class="head"><h2 class="big split">Selected <em>websites</em></h2><p>Real sites for real brands. Hover to see them up close, or visit them live.</p></div>
+    <div class="head"><h2 class="big split">Selected <em>websites</em></h2><p>Two real brands, and concept sites for made-up ones. Hover to see them up close, or open them.</p></div>
     <div class="stack" id="stack"></div>
   </section>
 
@@ -362,7 +363,7 @@ em{font-family:var(--sf);font-style:italic;font-weight:400}
   addEventListener('pointermove', function(e){ px = e.clientX; py = e.clientY; });
   gsap.ticker.add(function(){
     vx += ((px - lastX) - vx) * .2; lastX = px;
-    peek.style.left = px + 'px'; peek.style.top = py + 'px';
+    peek.style.translate = px + 'px ' + py + 'px';
     peek.style.rotate = gsap.utils.clamp(-14, 14, vx * .6) + 'deg';
   });
 

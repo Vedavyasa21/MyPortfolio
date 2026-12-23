@@ -105,3 +105,7 @@ All photos are CC0: free to use, no credit required.
 ## Films
 
 The scroll films (`film.mp4`, `film-tall.mp4`) in Ferrin, Wildermay, Tidewell and Norrvale are our own 3D renders, made with the scripts in `tools/films/`. No stock footage is used.
+
+# Kettlefold
+
+No photos. Every drawing is cut in code (`kettlefold/pages.js`). The letters in `kettlefold/letters.js` are outlines of the font Shrikhand (SIL Open Font License 1.1). The sounds were made with earshot and need no credit.
