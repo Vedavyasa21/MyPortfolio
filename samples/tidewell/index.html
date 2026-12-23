@@ -38,6 +38,7 @@ p{font-size:clamp(1.05rem,1.300vw,1.300rem);line-height:1.45;max-width:26rem}
 }
 </style>
 <script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
+<link rel="stylesheet" href="/samples/film.css">
 </head><body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <header class="top"><a class="logo" href="#s0">Tidewell</a><nav aria-label="Main"><a href="#s1">The reef</a><a href="#s4">Dives</a><a href="#s5">Book</a></nav></header>
@@ -46,7 +47,7 @@ p{font-size:clamp(1.05rem,1.300vw,1.300rem);line-height:1.45;max-width:26rem}
   <section id="s0" class="hero" style="--h:190"><div class="pin"><h1>Go under.</h1><div class="row"><p>Eight rooms, two boats and a reef at the end of the jetty.</p><a class="btn" href="#s5">Plan a stay</a></div></div></section>
   <section id="s1" class="left" style="--h:250"><div class="pin"><h2>The reef starts at the stairs</h2><p>Walk down, put your face in, and you are already there. No boat needed.</p></div></section>
   <section id="s2" class="right" style="--h:260"><div class="pin"><h2>Join the school</h2><p>In spring the silversides gather at the drop-off. Move slowly and they will close in around you.</p></div></section>
-  <section id="s3" class="left" style="--h:280"><div class="pin"><h2>Look up for mantas</h2><p>They pass along the wall to feed. Stay still and let them do the swimming.</p></div></section>
+  <section id="s3" class="film" data-film="/samples/tidewell/film" style="--h:560;--film:#04304a"><div class="frame"><div class="cap" data-at="0 .3"><h2>Look up for mantas</h2><p>They pass along the wall to feed. Stay still and let them do the swimming.</p></div><div class="cap" data-at=".36 .66"><h2>This one came to look</h2><p>Three metres across, and it can turn in its own length.</p></div><div class="cap" data-at=".74 1"><h2>Then the light comes back</h2><p>Hang here a while. The fish close the circle again.</p></div></div></section>
   <section id="s4" class="deep" style="--h:280"><div class="pin"><h2>Then the lights go on</h2><ul class="trips"><li><b>First breath</b><p>A shallow day for beginners. <em>12 m</em></p></li><li><b>The wall</b><p>Two dives along the drop-off. <em>30 m</em></p></li><li><b>Night drift</b><p>Torches off, jellyfish on. <em>18 m</em></p></li></ul></div></section>
   <section id="s5" class="end" style="--h:150"><div class="pin"><h2>Come up for air</h2><a class="btn" href="mailto:stay@tidewell.example">stay@tidewell.example</a><p class="foot">Tidewell is a made-up lodge. <a href="/">Concept site by Veda Vyasa</a></p></div></section>
 </main>
@@ -54,7 +55,7 @@ p{font-size:clamp(1.05rem,1.300vw,1.300rem);line-height:1.45;max-width:26rem}
 import { THREE, run, at, atColor, clamp, lerp, smooth, damp, makeRenderer, rng } from "/samples/core.js";
 const R = rng(23), small = innerWidth < 800, TAU = Math.PI * 2, C = (c) => new THREE.Color(c);
 const uni = { uT: { value: 0 }, uSun: { value: new THREE.Vector3(.12, .16, -1).normalize() }, uDusk: { value: 0 }, uUnder: { value: 0 }, uDeep: { value: 0 }, uFog: { value: C("#35c4c7") } };
-let renderer, scene, camera, snow, sun, hemi, sky; const fishGroups = [], mantas = [], jellies = [];
+let renderer, scene, camera, snow, sun, hemi, sky; const fishGroups = [], jellies = [];
 // depth of the camera at each section, in scene units; the last move is the climb back up
 const DEPTH = [[1.5], [-5.6], [-21], [-38], [-66], [1.7]], METRES = [[0], [6], [18], [26], [40], [0]];
 const WATER = ["#3fcfcf", "#27b9c6", "#0f86ad", "#0c4f8c", "#0a1c4d", "#0a1c4d"].map(C), INK = ["#06363f", "#f3fffb", "#f3fffb", "#f3fffb", "#f3fffb", "#fff3ea"].map(C);
@@ -138,15 +139,6 @@ function school(n, geo, color, metal, place) {
   const mesh = new THREE.InstancedMesh(geo, m, n); mesh.frustumCulled = false; const c = C(color), d = C("#000"); for (let i = 0; i < n; i++) mesh.setColorAt(i, d.copy(c).multiplyScalar(.75 + R() * .5)); scene.add(mesh);
   fishGroups.push({ mesh, place, seed: Array.from({ length: n }, () => [R(), R(), R(), R()]), off: new Float32Array(n) });
 }
-function buildMantas() {
-  const top = new THREE.MeshStandardMaterial({ color: "#27527f", emissive: "#0d2a48", vertexColors: true, roughness: .6, side: THREE.DoubleSide }), belly = new THREE.MeshStandardMaterial({ color: "#f2fbfb", emissive: "#6fa3b4", emissiveIntensity: .4, vertexColors: true, roughness: .7, side: THREE.DoubleSide });
-  const flap = (m) => { m.onBeforeCompile = (s) => { s.uniforms.uT = uni.uT; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uT;").replace("#include <begin_vertex>", "#include <begin_vertex>\nfloat sp=abs(position.x);transformed.y+=sin(uT*1.5+modelMatrix[3].y*3.-sp*.75+position.z*.35)*pow(sp,1.55)*.17;"); }; return m; }; flap(top); flap(belly); const skin = flap(new THREE.MeshStandardMaterial({ color: "#27527f", roughness: .6 }));
-  const wing = (side) => { const g = new THREE.PlaneGeometry(2, 1, 150, 44), p = g.attributes.position, col = new Float32Array(p.count * 3).fill(1); for (let i = 0; i < p.count; i++) { const u = p.getX(i), a = Math.abs(u), v = p.getY(i) + .5, front = 1.05 * (1 - a ** 2.2) - a * .55, back = -.85 * (1 - a) ** .9 - a * .62; const z = lerp(back, front, v), body = Math.exp(-a * a * 13), th = (.05 + body * .3) * Math.sin(v * Math.PI) ** .7 * (1 - a ** 3); p.setXYZ(i, u * 2.9, th * side, z); if (side < 0) { // pale belly, dark rim, five gill slits each side
-    const rim = smooth(clamp((a - .45) * 1.5)) * .75 + smooth(clamp((.2 - v) * 5)) * .5 + smooth(clamp((v - .9) * 10)) * .5, gill = a > .05 && a < .17 && v > .5 && v < .82 && Math.abs(((v - .5) / .064 + a * 5) % 1 - .5) < .17 ? .75 : 0, k = 1 - clamp(rim + gill, 0, .88); col.set([k * .9, k * .97, k], i * 3); } }
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; };
-  const tail = new THREE.CylinderGeometry(.035, .008, 2.6, 6).rotateX(-Math.PI / 2).translate(0, .02, -2), horn = new THREE.ConeGeometry(.1, .55, 8).rotateX(Math.PI / 2);
-  for (let i = 0; i < 4; i++) { const g = new THREE.Group(); g.add(new THREE.Mesh(wing(1), top), new THREE.Mesh(wing(-1), belly), new THREE.Mesh(tail, skin)); for (const s of [-1, 1]) { const h = new THREE.Mesh(horn, skin); h.position.set(s * .3, 0, 1.15); h.rotation.y = -s * .25; g.add(h); } scene.add(g); mantas.push(g); }
-}
 function buildJellies() {
   const bell = new THREE.LatheGeometry(Array.from({ length: 22 }, (_, i) => { const a = i / 21 * 1.86; return new THREE.Vector2(Math.max(.0001, Math.sin(a) * (1 - .04 * i / 21)), Math.cos(a) * .82); }), 48);
   const arm = (n, r, len, w) => { const list = []; for (let i = 0; i < n; i++) list.push([new THREE.PlaneGeometry(w, len, 1, 26).translate(0, -len / 2, 0), mat4(Math.cos(i / n * TAU) * r, .05, Math.sin(i / n * TAU) * r, 0, -i / n * TAU + (i % 2) * 1.2)]); return merge(list); };
@@ -166,7 +158,7 @@ function buildRays() {
 function init(S) {
   renderer = makeRenderer(S.canvas); scene = new THREE.Scene(); scene.fog = new THREE.FogExp2("#35c4c7", .03); camera = new THREE.PerspectiveCamera(48, 1, .1, 400);
   sun = new THREE.DirectionalLight("#fff4d8", 3); sun.position.set(6, 20, 8); hemi = new THREE.HemisphereLight("#d9fff8", "#1d6f86", 1.6); scene.add(sun, hemi);
-  buildSky(); buildSurface(); buildReef(); buildMantas(); buildJellies(); buildRays();
+  buildSky(); buildSurface(); buildReef(); buildJellies(); buildRays();
   // reef fish: small loops over the coral
   school(small ? 40 : 80, fishGeometry(.5), "#ff9a3d", 0, (q, S, i, P, t) => { const a = q[0] * TAU + t * (.22 + q[3] * .2), r = 2 + q[1] * 5; P.set(1.5 + (i % 4) * 3 - 4 + Math.cos(a) * r, -7.6 + q[2] * 2.4 + Math.sin(a * 2 + q[1] * 6) * .3, -8 + Math.sin(a) * r * .5); return .3 + q[2] * .2; });
   school(small ? 25 : 50, fishGeometry(.75), "#ffe14d", 0, (q, S, i, P, t) => { const a = -q[0] * TAU - t * (.15 + q[3] * .12), r = 3 + q[1] * 6; P.set(4 + Math.cos(a) * r, -7.2 + q[2] * 3, -8 + Math.sin(a) * r * .55); return .26 + q[2] * .16; });
@@ -201,13 +193,12 @@ function frame(S) {
       f.off[i] = damp(f.off[i], hit, 4, S.dt); const o = f.off[i] * 1.5, len = Math.hypot(dx, dy) + .05; P.x += dx / len * o; P.y += dy / len * o; Q0.x += dx / len * o; Q0.y += dy / len * o; O.position.copy(P); O.lookAt(Q0); O.scale.setScalar(s); O.updateMatrix(); f.mesh.setMatrixAt(i, O.matrix);
     }); f.mesh.instanceMatrix.needsUpdate = true;
   });
-  mantas.forEach((g, i) => { g.visible = near(3); const k = S.p[3] * 1.15 + t * .012, side = i === 3 ? -1 : 1, spot = S.narrow ? [[.4, 3.5, -2, .75], [-2.5, 6.4, -9, .8], [3, 1.6, -11, .6], [-4, 9, -16, .8]][i] : [[3.3, 1.9, -3.5, 1.1], [-1.2, 5.2, -11, 1.05], [7.4, 5.4, -14, 1], [1.5, -1.6, -15, .9]][i];
-    const drift = (k - .6) * (5 + i * 2) * side; g.position.set(spot[0] + drift, -38 + spot[1] + Math.sin(t * .4 + i * 2) * .3, spot[2] + (k - .5) * 5); g.rotation.set(-.42 + Math.sin(t * .5 + i) * .08, side * 1.05 + Math.sin(t * .2 + i) * .15, side * -.28); g.scale.setScalar(spot[3]); });
   jellies.forEach((g) => { g.visible = near(4); const u = g.userData, w = S.narrow ? .5 : 1; g.position.set(u.x * w + Math.sin(t * .25 + u.r) * .5, -66 + u.y + (S.narrow ? .8 : 0) + Math.sin(t * .4 + u.r) * .5 + (S.p[4] - .5) * 3, u.z - (S.narrow ? 3 : 0)); g.rotation.set(Math.sin(t * .3 + u.r) * .22, u.r, Math.cos(t * .27 + u.r) * .22); g.scale.setScalar(u.s * (S.narrow ? .8 : 1)); });
   snow.material.uniforms.uCam.value.copy(camera.position); snow.visible = dive > 0;
   const m = Math.round(at(METRES, stage)[0] + (stage < 4.5 ? S.p[Math.round(stage)] * 4 * (stage > .5 ? 1 : 0) : 0)); gauge.textContent = m + " m"; gauge.style.opacity = m > 0 ? 1 : 0;
-  renderer.render(scene, camera);
+  if (!document.documentElement.hasAttribute("data-covered")) renderer.render(scene, camera);
 }
 function resize(S) { if (!renderer) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = S.narrow ? 62 : 48; camera.updateProjectionMatrix(); snow.material.uniforms.uS.value = h / 900 * renderer.getPixelRatio(); }
 run({ frame, resize });
-</script></body></html>
+</script><script type="module" src="/samples/film.js"></script>
+</body></html>

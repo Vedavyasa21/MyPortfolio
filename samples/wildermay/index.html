@@ -30,11 +30,13 @@ p{font-size:clamp(1.05rem,1.250vw,1.250rem);line-height:1.5;max-width:24rem;font
 @media(max-width:799px){.top a:not(.logo):not(:last-child){display:none}.pin{padding:5.200rem var(--pad) 1.800rem}section:not(.make):not(.end):not(#s0) p{max-width:10.500rem}.add button{padding:.7rem .9rem .7rem .7rem}}
 </style>
 <script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
+<link rel="stylesheet" href="/samples/film.css">
 </head><body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <header class="top"><a class="logo" href="#s0">Wildermay</a><a href="#s1">This week</a><a href="#s5">Make a bunch</a><a href="#s6">Visit</a></header>
 <main>
   <section id="s0" style="--h:190"><div class="pin"><h1>Cut this morning</h1><div class="row"><p>Seasonal flowers from small farms, tied by hand and at your door by noon.</p></div></div></section>
+  <div class="film" data-film="/samples/wildermay/film" style="--h:520;--film:#2c0520"><div class="frame"><div class="cap" data-at="0 .27"><h2>Cut in the bud</h2><p>We pick while the petals are still closed, so the best part happens at your place.</p></div><div class="cap" data-at=".3 .62"><h2>Open by day two</h2><p>Trim the stem, change the water, and let the light do the rest.</p></div><div class="cap" data-at=".68 1"><h2>A week in full flower</h2><p>Sixty-four petals, and you were there for every one.</p></div></div></div>
   <section id="s1" style="--h:230"><div class="pin"><h2>Poppy</h2><p>Paper-thin and gone in a week. That is the point.</p></div></section>
   <section id="s2" style="--h:230"><div class="pin"><h2>Tulip</h2><p>Keeps growing in the vase. Give it cold water and some room.</p></div></section>
   <section id="s3" style="--h:230"><div class="pin"><h2>Daisy</h2><p>Opens with the sun, closes at night and forgives everything.</p></div></section>
@@ -170,8 +172,9 @@ function frame(S) {
     bunch.forEach((f) => { f.bt = damp(f.bt, 1, 2.2, S.dt); f.grow = damp(f.grow, 1, 4.5, S.dt); f.open(f.bt * .97); f.group.scale.setScalar(f.size * Math.max(.001, f.grow)); f.group.position.copy(f.home).multiplyScalar(1 + (1 - f.grow) * .5); f.stem.visible = f.grow > .5; }); } }
   const land = smooth(clamp((stage - 5) * 1.15)); meadow.visible = stage > 5; meadow.position.y = -1.9 - (1 - land) * 9; field.uT.value = S.still ? 0 : t; scene.fog.color.copy(bg); scene.fog.near = stage > 5 ? 13 : 200; scene.fog.far = stage > 5 ? 36 : 300; key.castShadow = stage < 5.9;
   { const wave = Math.sin(clamp(stage % 1) * Math.PI), f = petalsFall; f.visible = wave > .01 || stage > 5; if (f.visible) { f.seed.forEach((q, i) => { const fall = (q[1] * 12 + t * (.5 + q[3] * .5) + stage * 9) % 12; O.position.set((q[0] - .5) * 15 + Math.sin(t + q[2] * 9) * .5, 6 - fall, -3 + q[2] * 7); O.rotation.set(t * (q[0] + .3) + stage * 4, q[1] * 9 + t * .5, q[2] * 9 + t * q[3]); O.scale.setScalar((.16 + q[3] * .2) * Math.max(wave, stage > 5.9 ? .7 : 0)); O.updateMatrix(); f.setMatrixAt(i, O.matrix); }); f.instanceMatrix.needsUpdate = true; } }
-  renderer.render(scene, camera);
+  if (!document.documentElement.hasAttribute("data-covered")) renderer.render(scene, camera);
 }
 function resize(S) { if (!renderer) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = S.narrow ? 38 : 32; camera.updateProjectionMatrix(); }
 run({ frame, resize });
-</script></body></html>
+</script><script type="module" src="/samples/film.js"></script>
+</body></html>

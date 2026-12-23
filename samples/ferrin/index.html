@@ -54,6 +54,7 @@ fieldset{border:0;display:flex;gap:.6rem}legend{font-weight:600;margin-bottom:.7
 @media(prefers-reduced-motion:reduce){.note div{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
+<link rel="stylesheet" href="/samples/film.css">
 </head><body>
 <div id="word" aria-hidden="true"><div><span>F</span><span>E</span><span>R</span><span>R</span><span>I</span><span>N</span></div></div>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -63,6 +64,7 @@ fieldset{border:0;display:flex;gap:.6rem}legend{font-weight:600;margin-bottom:.7
   <section id="s1" class="read" style="--h:220"><div class="pin"><h2>Made to be read</h2><p>Big numerals, strong contrast and one bright hand for the seconds. It is set to your time right now.</p></div></section>
   <section id="s2" class="parts" style="--h:560"><div class="pin"><h2>Seven layers deep</h2><div class="note" id="note"></div></div></section>
   <section id="s3" class="run" style="--h:320"><div class="pin"><h2>You are winding it</h2><p>Your scrolling turns the gears. Scroll faster and the whole train speeds up.</p></div></section>
+  <div class="film" data-film="/samples/ferrin/film" style="--h:520;--film:#0c0605"><div class="frame"><div class="cap" data-at="0 .3"><h2>It starts with one gear</h2><p>Each tooth is cut to catch the next. Get one wrong and nothing moves.</p></div><div class="cap" data-at=".32 .6"><h2>A spring sets the pace</h2><p>The balance wheel swings on its blue spring and keeps the whole train honest.</p></div><div class="cap" data-at=".72 1"><h2>Then the face goes on</h2><p>Dial, hands, glass. Everything you just saw keeps running underneath.</p></div></div></div>
   <section id="s4" class="pick" style="--h:240"><div class="pin"><h2>Pick your Ferrin</h2><div class="row"><form><fieldset id="looks"><legend>Colour</legend></fieldset></form><a class="btn" href="#s5">Reserve this one</a></div></div></section>
   <section id="s5" class="end" style="--h:130"><div class="pin"><div><h2>Wear it first</h2><p style="margin:1rem 0 1.4rem">Write to us and we will hold one from the first batch.</p><a class="btn" href="mailto:hello@ferrin.example">hello@ferrin.example</a><p style="margin-top:1.6rem">Ferrin is a made-up brand.<br><a href="/">Concept site by Veda Vyasa</a></p></div></div></section>
 </main>
@@ -153,7 +155,8 @@ function frame(now) {
     e.style.transform = tall ? `translate(${X + 34}px,${Y - 10}px)` : `translate(${X}px,${Y - 62}px) translateX(-50%)`;
   });
   notes.forEach((e, i) => e.classList.toggle("on", i === now2 && show > .5));
-  renderer.render(scene, camera);
+  if (!document.documentElement.hasAttribute("data-covered")) renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);
-</script></body></html>
+</script><script type="module" src="/samples/film.js"></script>
+</body></html>

@@ -94,7 +94,7 @@ export function buildWatch(look) {
   const train = [], T = [[0.62, 0, 0], [0.45, -20, -0.035], [0.38, 35, 0.02], [0.3, -70, -0.035], [0.22, -110, 0.02]]; let px = -0.82, py = 0.68, pr = 0, speed = 1;
   T.forEach(([r, deg, z], i) => {
     if (i) { const a = (deg / 180) * Math.PI; px += Math.cos(a) * (pr + r); py += Math.sin(a) * (pr + r); speed *= -pr / r; }
-    const teeth = Math.round(r * 62), g = mesh(gearGeometry(r, teeth, 0.045, i ? 5 : 6), i === 4 ? steel : brass), pin = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.2, 20).rotateX(Math.PI / 2), steel);
+    const teeth = Math.round(r * 62), g = mesh(gearGeometry(r, teeth, 0.045, i ? 5 : 6), i === 4 ? steel : brass), pin = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.18, 20).rotateX(Math.PI / 2), steel);
     g.position.set(px, py, z - 0.05); pin.position.set(px, py, 0); plate.add(g, pin); jewel(px, py, 0.06, 0.06 + r * 0.05); train.push([g, speed]); pr = r;
   });
   const balance = new THREE.Group(); balance.position.set(-0.28, -0.92, 0); plate.add(balance);

@@ -101,3 +101,7 @@ All photos are CC0: free to use, no credit required.
 90. https://commons.wikimedia.org/wiki/File:Namib_Desert,_Namibia_(Unsplash).jpg
 91. https://commons.wikimedia.org/wiki/File:Hot_air_balloon_in_mountains_(Unsplash).jpg
 92. https://commons.wikimedia.org/wiki/File:Solitude_(Unsplash).jpg
+
+## Films
+
+The scroll films (`film.mp4`, `film-tall.mp4`) in Ferrin, Wildermay, Tidewell and Norrvale are our own 3D renders, made with the scripts in `tools/films/`. No stock footage is used.

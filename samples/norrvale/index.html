@@ -32,6 +32,7 @@ h2{font-size:clamp(2.4rem,5vw,5.4rem)}
 @media(max-width:799px){.ind{grid-template-columns:1fr 1fr;gap:.7rem}.ind img{height:13vh}.contact .pin{justify-content:flex-end}}
 </style>
 <script type="importmap">{"imports":{"three":"/samples/lib/three.module.js"}}</script>
+<link rel="stylesheet" href="/samples/film.css">
 </head><body>
 <script type="module">
 import { THREE, boot, makeRenderer, at, atColor, clamp, lerp, smooth, damp, inMark, rng } from "/samples/core.js";
@@ -132,7 +133,7 @@ function frame(S) {
   }
   mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
   const cp = cars.geometry.attributes.position; carD.forEach((c, i) => { const u = ((((c.o + c.s * t) % G) + G) % G) - G / 2; cp.setXYZ(i, c.ax ? u : c.l, .12, c.ax ? c.l : u); }); cp.needsUpdate = true; cars.material.opacity = lerp(.35, 1, L[5]);
-  renderer.render(scene, camera);
+  if (!document.documentElement.hasAttribute("data-covered")) renderer.render(scene, camera);
 }
 function resize(S) { if (!renderer) return; const w = S.canvas.clientWidth, h = S.canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 const photo = (f, t) => `<img src="/samples/norrvale/${f}.jpg" alt="">${t}`;
@@ -161,4 +162,6 @@ boot({ brand: "Norrvale", mark: MARK, frame, resize, nav: ["About", "Addresses",
     ["Move in", "Collect the keys. We stay on call for the first year."],
   ],
   tags: [photo("villa", "Houses"), photo("apartment", "Apartments"), photo("office", "Offices"), photo("stair", "Shared spaces")] });
-</script></body></html>
+// the walk-through sits between the steps and the photos; the page then measures itself again
+document.getElementById("s4").insertAdjacentHTML("beforebegin", `<div class="film" data-film="/samples/norrvale/film" style="--h:580;--film:#1d1512"><div class="frame"><div class="cap" data-at="0 .27"><h2>Come in, the lights are on</h2><p>A house at Marlow Steps, just after sunset.</p></div><div class="cap" data-at=".4 .7"><h2>Stay a while</h2><p>One long room for cooking, reading and doing nothing at all.</p></div><div class="cap" data-at=".8 1"><h2>Wake up to this</h2><p>Every living room we build faces the city.</p></div></div></div>`); dispatchEvent(new Event("resize"));
+</script><script type="module" src="/samples/film.js"></script></body></html>
