@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pasupuleti Veda Vyasa — Embedded Systems · Research · AI Agents</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a0b1f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ff8a63'/%3E%3C/svg%3E">
 <meta name="description" content="Pasupuleti Veda Vyasa — ECE student at KL University. Embedded systems, multicore SoC research and Scout, an open-source AI desktop agent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -89,54 +90,17 @@ main{position:relative;z-index:1}
 .pills.b span{border-color:var(--blue);color:var(--blue)}
 
 /* scout */
-#scout{position:relative;height:320vh;color:#fff;background:var(--dark)}
-.sc-art{position:absolute;right:var(--pad);top:clamp(6rem,14vh,9rem);width:min(40vw,520px);aspect-ratio:10/7;color:#fff;--acc:#7c86ff;opacity:.95}
-.sc-art svg{stroke-width:1.4}
-.sc-in{position:sticky;top:0;height:100vh;padding:clamp(6rem,12vh,8rem) var(--pad) clamp(2rem,5vh,3.5rem);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#scout{position:relative;color:#fff}
+.sc-in{position:sticky;top:0;height:100vh;overflow:hidden}
 .sc-in .mono{color:#9ea2ad}
 .sc-title{font-size:clamp(5rem,16vw,15rem);font-weight:500;letter-spacing:-.06em;line-height:.85}
 .sc-lead{max-width:30rem;font-size:clamp(1rem,1.4vw,1.2rem);color:#c9ccd4;margin-top:1.4rem}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(1rem,2vw,2rem)}
-.step{border-top:1px solid rgba(255,255,255,.18);padding-top:1rem;opacity:.35;transition:opacity .5s}
-.step.on{opacity:1}
-.step .bar{height:2px;background:var(--blue);margin-top:-1rem;margin-bottom:1rem;transform-origin:left;transform:scaleX(0)}
-.step b{display:block;font-size:clamp(1.3rem,2vw,1.8rem);font-weight:500;letter-spacing:-.02em}
-.step p{font-size:.88rem;color:#a9adb7;margin-top:.3rem}
 .sc-tech{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.2rem}
 .sc-tech span{font-family:var(--m);font-size:.7rem;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:.3rem .7rem;color:#dfe1e6}
 
-/* work list */
-#work{padding:clamp(6rem,12vw,10rem) var(--pad)}
+/* section heads */
 .sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;margin-bottom:clamp(2.5rem,5vw,4rem)}
-.sec-h h2{font-size:clamp(3rem,8vw,7.5rem);font-weight:500;letter-spacing:-.05em;line-height:.9}
 .sec-h p{max-width:26rem;color:var(--mute)}
-.list-h{display:grid;grid-template-columns:1fr 14rem 13rem 3rem;gap:1rem;padding:0 0 1rem}
-.row{border-top:1px solid var(--line);cursor:pointer}
-.row:last-child{border-bottom:1px solid var(--line)}
-.row-h{display:grid;grid-template-columns:1fr 14rem 13rem 3rem;gap:1rem;align-items:center;padding:clamp(1.6rem,3.4vw,3rem) 0;transition:opacity .4s,padding .5s}
-.row-h h3{font-size:clamp(2rem,4.6vw,4.4rem);font-weight:400;letter-spacing:-.04em;line-height:1;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-.row-h .ar{font-size:1.4rem;transition:transform .5s}
-.row-h .st{font-size:.85rem}
-.list:hover .row:not(:hover) .row-h{opacity:.3}
-.row:hover .row-h h3{transform:translateX(-.6rem)}
-.row.open .row-h .ar{transform:rotate(45deg)}
-.row-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.76,0,.24,1)}
-.row.open .row-b{grid-template-rows:1fr}
-.row-b>div{overflow:hidden}
-.row-in{display:grid;grid-template-columns:240px 1fr 1fr;gap:2rem;padding:0 0 2.6rem}
-.row-in p{color:#3b3d44}
-.row-in ul{list-style:none}
-.row-in li{padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.95rem}
-.peek{position:fixed;left:0;top:0;z-index:30;width:380px;height:280px;border-radius:6px;overflow:hidden;pointer-events:none;transform:translate(-50%,-50%) scale(0);transition:transform .45s cubic-bezier(.76,0,.24,1)}
-.peek.on{transform:translate(-50%,-50%) scale(1)}
-.peek .cv{position:absolute;inset:0;padding:1.6rem;display:flex;flex-direction:column;justify-content:space-between;transition:background .4s}
-.peek .cv .ill{flex:1;min-height:0;margin:-.4rem 0 .6rem}
-.peek .cv b{font-size:1.5rem;font-weight:500;letter-spacing:-.03em;line-height:1}
-.peek .cv .n{position:absolute;right:1rem;bottom:-1.6rem;font-size:9rem;font-weight:600;letter-spacing:-.06em;opacity:.14;line-height:1}
-.peek .cv .tg{display:flex;flex-wrap:wrap;gap:.3rem}
-.peek .cv .tg span{font-family:var(--m);font-size:.64rem;padding:.25rem .55rem;border-radius:99px;border:1px solid currentColor;opacity:.8}
-.peek .vw{position:absolute;right:1.2rem;top:1.2rem;width:58px;height:58px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:.75rem;font-weight:600}
-
 /* line illustrations */
 .ill svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ill .a{stroke:var(--acc)}.ill .f{fill:currentColor;stroke:none}.ill .f.a{fill:var(--acc)}.ill .dim{opacity:.35}
@@ -149,46 +113,19 @@ main{position:relative;z-index:1}
 .ill .led{animation:led 1.4s steps(2) infinite}@keyframes led{50%{opacity:.2}}
 .ill .flow{stroke-dasharray:4 6;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
 .ill .grow{transform-origin:left;animation:grow 2.8s cubic-bezier(.6,0,.2,1) infinite}@keyframes grow{0%{transform:scaleX(0)}40%,85%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
-.tile{border-radius:6px;aspect-ratio:10/7;padding:1.2rem;align-self:start}
 
-/* research */
-#research{padding:0 var(--pad) clamp(6rem,12vw,10rem)}
-.rs{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(2rem,6vw,6rem);align-items:start}
-.rs h3{font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:400;letter-spacing:-.03em;line-height:1.15;margin:1rem 0}
-.rs p{color:#3b3d44}
 .nums{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
 .nums div{padding:1.6rem 0;border-bottom:1px solid var(--line)}
 .nums div:nth-child(odd){padding-right:1rem;border-right:1px solid var(--line)}
 .nums div:nth-child(even){padding-left:1.6rem}
 .nums b{display:block;font-size:clamp(2.4rem,5vw,4.4rem);font-weight:500;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
 .nums div:first-child b{color:var(--blue)}
-.note{margin-top:1.4rem;font-size:.9rem;color:#5b5e66;border-left:2px solid var(--blue);padding-left:1rem}
-.plist{list-style:none;margin-top:1.4rem}
-.plist li{padding:.6rem 0;border-top:1px solid var(--line);font-size:.95rem;color:#3b3d44}
-
-/* skills */
-#skills{padding:clamp(5rem,10vw,8rem) 0 clamp(6rem,12vw,10rem)}
-.huge{overflow:hidden;white-space:nowrap;font-size:clamp(4rem,11vw,11rem);font-weight:300;letter-spacing:-.05em;line-height:1.05;color:transparent;-webkit-text-stroke:1px rgba(15,16,20,.35)}
-.huge .tr{display:inline-flex;will-change:transform}
-.huge span{padding-right:.5em}
-.huge.b{font-weight:500;color:var(--ink);-webkit-text-stroke:0}
-.sk{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(2rem,4vw,4rem) clamp(1.5rem,3vw,3rem);padding:clamp(4rem,8vw,7rem) var(--pad) 0}
-.sk article{border-top:1px solid var(--line);padding-top:1.2rem}
-.sk .n{font-family:var(--m);font-size:.75rem;color:var(--mute)}
-.sk h3{font-size:1.7rem;font-weight:500;letter-spacing:-.03em;margin:1.4rem 0 .8rem}
-.sk li{list-style:none;color:#3b3d44;padding:.15rem 0}
-
 /* education */
 #education{padding:0 var(--pad) clamp(7rem,14vw,12rem)}
 .edu{display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,6vw,6rem)}
 .lrow{display:grid;grid-template-columns:7rem 1fr auto;gap:1rem;padding:1.15rem 0;border-bottom:1px solid var(--line);align-items:baseline}
 .lrow:first-of-type{border-top:1px solid var(--line)}
 .lrow em{font-style:normal;color:var(--mute);font-size:.88rem;text-align:right}
-.ach{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:clamp(3rem,6vw,5rem)}
-.ach b{display:block;font-size:clamp(3rem,6vw,5.4rem);font-weight:500;letter-spacing:-.05em;line-height:1}
-.ach div:nth-child(2) b{color:var(--blue)}
-.ach span{color:var(--mute);font-size:.9rem}
-
 /* world */
 #world{padding:clamp(5rem,10vw,8rem) var(--pad) clamp(7rem,14vw,11rem)}
 .wd{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(2rem,5vw,5rem);align-items:center}
@@ -233,24 +170,16 @@ main{position:relative;z-index:1}
 @media (max-width:900px){
   .hd nav{display:none}.burger{transform:scale(1)}
   .h-top{top:auto;bottom:24vh;flex-direction:column;gap:1.6rem}
-  .ab-grid,.me,.rs,.edu{grid-template-columns:1fr}
+  .ab-grid,.edu{grid-template-columns:1fr}
   .me .pic{max-width:340px}
-  .steps{grid-template-columns:1fr 1fr;row-gap:1.4rem}
-  .sc-title{font-size:22vw}
-  .sc-art{display:none}
   .wd{grid-template-columns:1fr}.wd-globe{order:-1;max-width:460px}.pin span{display:none}
-  .list-h{display:none}
-  .row-h{grid-template-columns:1fr auto;row-gap:.5rem}.row-h .ar{grid-row:1;grid-column:2}.row-h .area{display:none}.row-h .st{grid-column:1}
-  .row-in{grid-template-columns:1fr}.row-in .tile{max-width:320px}
-  .peek{display:none}
-  .sk{grid-template-columns:1fr 1fr}
-  .ach{grid-template-columns:1fr 1fr}
   .ct-line .circle{right:8%}
   .spec div{grid-template-columns:7rem 1fr}
 }
-@media (max-width:560px){.sk{grid-template-columns:1fr}.lrow{grid-template-columns:1fr}.lrow em{text-align:left}}
+@media (max-width:560px){.lrow{grid-template-columns:1fr}.lrow em{text-align:left}}
 @media (prefers-reduced-motion:reduce){.ill *{animation:none!important}.rv{opacity:1;transform:none}.globe svg{animation:none}.statement .w{opacity:1}}
 </style>
+<link rel="stylesheet" href="/engineering/sections.css">
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -300,44 +229,61 @@ main{position:relative;z-index:1}
 
   <section id="scout" aria-label="Scout AI agent">
     <div class="sc-in">
-      <div>
-        <p class="mono" id="scTag"></p>
-        <h2 class="sc-title">Scout</h2>
-        <p class="sc-lead" id="scLead"></p>
-        <div class="sc-tech" id="scTech"></div>
+      <div class="sc-l">
+        <div>
+          <h2 class="sc-title">Scout</h2>
+          <p class="sc-lead" id="scLead"></p>
+          <div class="sc-tech" id="scTech"></div>
+        </div>
+        <ol class="sc-steps" id="steps"></ol>
       </div>
-      <div class="steps" id="steps"></div>
-      <div class="ill sc-art" id="scArt" aria-hidden="true"></div>
+      <div class="sc-stage" aria-hidden="true"><div class="sc-world" id="scWorld"></div><p class="sc-cap">An animated example of how Scout works.</p></div>
     </div>
   </section>
 
   <section id="work" class="solid">
-    <div class="sec-h rv"><h2>Projects</h2><p>Embedded, research, AI and software work, each tagged with its honest status. Open a row for details.</p></div>
-    <div class="list-h mono"><span>Project</span><span>Area</span><span>Status</span><span></span></div>
-    <div class="list" id="list"></div>
+    <div class="wk">
+      <h2 class="sec-t">Projects</h2>
+      <div class="wk-ring-w"><div class="wk-ring" id="ring"></div></div>
+      <nav class="wk-nav" id="wkNav" aria-label="Projects"></nav>
+    </div>
   </section>
 
-  <section id="research" class="solid">
-    <div class="sec-h rv"><h2>Research</h2><p>Multicore SoC optimisation, in progress. Baseline numbers only, comparisons come next.</p></div>
-    <div class="rs">
-      <div class="rv" id="rsText"></div>
-      <div class="rv"><div class="nums" id="nums"></div><p class="note" id="rsNote"></p></div>
+  <section id="research">
+    <div class="nc"><div class="nc-pin">
+      <canvas id="noc" aria-label="A small network of 64 routers with packets moving between them"></canvas>
+      <div class="nc-tx">
+        <h2 class="sec-t">Research</h2>
+        <div>
+          <div class="nc-say">
+            <div><h3>Fixed routes pile up</h3><p>Every packet takes the same path, even when a router on the way is blocked. Click any router to block or free it.</p></div>
+            <div><h3>Smarter routes go around</h3><p>Now each packet looks at the traffic ahead and picks a quieter way. This is the idea I am studying for multicore chips.</p></div>
+          </div>
+          <div class="nc-ctl" id="ncMode"><button class="btn2" type="button">Fixed route</button><button class="btn2" type="button">Avoid traffic</button></div>
+          <p class="nc-live" id="ncLive"></p>
+          <p style="font-size:.9rem;margin-top:.3rem">A small demo of the idea, not my gem5 results.</p>
+        </div>
+      </div>
+    </div></div>
+    <div class="nc-info">
+      <div id="rsText"></div>
+      <div><h3>First gem5 baseline</h3><div class="nums" id="nums"></div><p class="cap" id="rsNote"></p></div>
     </div>
   </section>
 
   <section id="skills" class="solid">
-    <div class="huge"><div class="tr" id="hz1"></div></div>
-    <div class="huge b"><div class="tr" id="hz2"></div></div>
-    <div class="sk" id="sk"></div>
+    <div class="sk-h"><h2 class="sec-t">Skills</h2><div class="sk-g" id="skGroups"></div></div>
+    <div class="pit" id="pit"></div>
   </section>
 
   <section id="education" class="solid">
-    <div class="sec-h rv"><h2>Education</h2><p id="eduSub"></p></div>
+    <h2 class="sec-t">Education</h2>
+    <p id="eduSub" style="color:#5f626b;margin-top:.8rem"></p>
+    <div class="pr" id="pr"></div>
     <div class="edu">
-      <div class="rv"><p class="mono" style="margin-bottom:1rem">Courses</p><div id="courses"></div></div>
-      <div class="rv"><p class="mono" style="margin-bottom:1rem">Certifications</p><div id="certs"></div></div>
+      <div class="rv"><h3>Courses</h3><div id="courses"></div></div>
+      <div class="rv"><h3>Certifications</h3><div id="certs"></div></div>
     </div>
-    <div class="ach rv" id="ach"></div>
   </section>
 
   <section id="world" class="solid" aria-label="Location">
@@ -389,10 +335,7 @@ main{position:relative;z-index:1}
   $('focus').innerHTML = sp(P.focus); $('goals').innerHTML = sp(P.goals);
 
   var s = proj('scout');
-  $('scTag').textContent = '02 — AI agent · ' + s.status;
   $('scLead').textContent = s.summary; $('scTech').innerHTML = sp(s.tech);
-  $('steps').innerHTML = [['Plan', 'Turns a request into concrete steps'], ['Act', 'Drives apps, the browser and the screen'], ['Verify', 'Checks every step really worked'], ['Remember', 'SQLite memory with optional vector search']]
-    .map(function(x, i){ return '<div class="step"><div class="bar"></div><span class="mono" style="color:#8b8e96">0' + (i + 1) + '</span><b>' + x[0] + '</b><p>' + x[1] + '</p></div>'; }).join('');
 
   // small animated line drawings, one per project (stroke = text colour, --acc = highlight)
   var mesh = function(){ var n = [], l = '', pk = '', P3 = [50, 100, 150], Q3 = [30, 70, 110];
@@ -414,36 +357,17 @@ main{position:relative;z-index:1}
   var svg = function(id){ return '<svg viewBox="0 0 200 140" aria-hidden="true">' + ILL[id] + '</svg>'; };
   var order = ['scout', 'soc', 'gas', 'airmouse', 'automation', 'mindspace', 'server', 'portal'];
   var PAL = [['#141518', '#fff', '#7c86ff'], ['#dfe2e8', '#0f1014', '#2b3bff'], ['#2b3bff', '#fff', '#cfd3ff']], covers = order.map(function(_, i){ return PAL[i % 3]; });
-  var tile = function(id, i){ var c = covers[i]; return '<div class="ill tile" style="background:' + c[0] + ';color:' + c[1] + ';--acc:' + c[2] + '">' + svg(id) + '</div>'; };
-  $('list').innerHTML = order.map(function(id, i){
-    var p = proj(id);
-    return '<div class="row" data-i="' + i + '"><div class="row-h"><h3>' + p.title + '</h3><span class="area">' + p.area + '</span><span class="st mono">' + p.status + '</span><span class="ar">+</span></div>' +
-      '<div class="row-b"><div><div class="row-in">' + tile(id, i) + '<div><p style="font-size:1.15rem;color:var(--ink);margin-bottom:.8rem">' + p.kicker + '</p><p>' + p.summary + '</p><div class="pills">' + sp(p.tech) + '</div></div><ul>' + li(p.points) + '</ul></div></div></div></div>';
-  }).join('');
-  window.PEEK = order.map(function(id, i){ var p = proj(id); return { bg: covers[i][0], fg: covers[i][1], acc: covers[i][2], html: '<span class="mono" style="color:inherit;opacity:.7">' + p.area + '</span><div class="ill">' + svg(id) + '</div><b>' + p.title + '</b>' }; });
-  document.querySelectorAll('.row').forEach(function(r){
-    r.addEventListener('click', function(){ var was = r.classList.contains('open'); document.querySelectorAll('.row.open').forEach(function(o){ o.classList.remove('open'); }); if (!was) r.classList.add('open'); });
-  });
+  window.ART = { svg: svg, covers: covers, order: order };
 
-  var soc = proj('soc');
-  $('rsText').innerHTML = '<span class="mono">' + soc.status + '</span><h3>' + soc.kicker + '</h3><p>' + soc.summary + '</p><ul class="plist">' + li(soc.points) + '</ul>';
   $('nums').innerHTML = C.research.stats.map(function(x){ return '<div><b data-v="' + x.value + '">' + x.value + '</b><span class="mono">' + x.label + '</span></div>'; }).join('');
-  $('nums').insertAdjacentHTML('beforebegin', '<div class="ill tile" style="background:#141518;color:#fff;--acc:#7c86ff;aspect-ratio:2/1;margin-bottom:1.6rem;padding:1rem 3rem">' + svg('soc') + '</div>');
-  $('rsNote').textContent = C.research.title + ': ' + C.research.note;
-
-  var all = [].concat.apply([], C.skills.map(function(g){ return g.items; })).map(function(x){ return x.replace(/\s*\(.*?\)/, ''); });
-  var half = Math.ceil(all.length / 2), rep = function(a){ var h = sp(a); return h + h; };
-  $('hz1').innerHTML = rep(all.slice(0, half)); $('hz2').innerHTML = rep(all.slice(half));
-  $('sk').innerHTML = C.skills.map(function(g, i){ return '<article class="rv"><span class="n">0' + (i + 1) + '</span><h3>' + g.group + '</h3><ul>' + li(g.items) + '</ul></article>'; }).join('');
+  $('rsNote').textContent = C.research.note;
 
   $('eduSub').textContent = P.degree + ', ' + P.university + ' · ' + P.years;
   $('courses').innerHTML = C.courses.map(function(c){ return '<div class="lrow"><span class="mono">' + c.code + '</span><span>' + c.name + '</span><em>' + c.note + '</em></div>'; }).join('');
   $('certs').innerHTML = C.certifications.map(function(c, i){ return '<div class="lrow" style="grid-template-columns:4rem 1fr"><span class="mono">0' + (i + 1) + '</span><span>' + c + '</span></div>'; }).join('');
-  $('ach').innerHTML = C.achievements.map(function(x){ return '<div><b>' + x.value + '</b><span>' + x.label + '</span></div>'; }).join('');
 
   $('ctMail').href = $('getInTouch').href = 'mailto:' + P.email; $('ctMail').textContent = P.email;
   $('ctIn').href = P.linkedin; $('ctGh').href = P.github;
-  $('scArt').innerHTML = svg('scout');
   var tick = function(){ $('wdClock').textContent = $('clock').textContent = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }); };
   tick(); setInterval(tick, 20000);
 
@@ -495,35 +419,23 @@ main{position:relative;z-index:1}
     m.addEventListener('pointerleave', function(){ m.style.transition = 'translate .7s cubic-bezier(.2,1.6,.4,1)'; s.style.transition = 'translate .7s cubic-bezier(.2,1.6,.4,1)'; m.style.translate = s.style.translate = '0 0'; setTimeout(function(){ m.style.transition = s.style.transition = ''; }, 700); });
   });
 
-  // project hover preview that follows the cursor
-  var peek = document.createElement('div'); peek.className = 'peek'; peek.innerHTML = '<div class="cv"></div><span class="vw">Open</span>'; document.body.appendChild(peek);
-  var cv = peek.querySelector('.cv'), px = 0, py = 0, qx = 0, qy = 0;
-  addEventListener('pointermove', function(e){ px = e.clientX; py = e.clientY; });
-  if (!touch) {
-    $('list').addEventListener('pointerover', function(e){ var r = e.target.closest('.row'); if (!r) return; var d = window.PEEK[+r.dataset.i]; cv.style.background = d.bg; cv.style.color = d.fg; cv.style.setProperty('--acc', d.acc); cv.innerHTML = d.html; peek.classList.add('on'); });
-    $('list').addEventListener('pointerleave', function(){ peek.classList.remove('on'); });
-  }
-
-  // per-frame: name marquees follow scroll direction, statement words light up, Scout steps, curve, endless loop
-  var tracks = [].slice.call(document.querySelectorAll('.name .tr, .huge .tr')), off = tracks.map(function(){ return 0; }), dir = -1, lastY = scrollY;
+  // per-frame: name marquee follows scroll direction, statement words light up, curve, endless loop
+  var tracks = [].slice.call(document.querySelectorAll('.name .tr')), off = tracks.map(function(){ return 0; }), dir = -1, lastY = scrollY;
   var statement = [].slice.call(document.querySelectorAll('#statement .w')), stEl = $('statement');
-  var steps = [].slice.call(document.querySelectorAll('.step')), scout = $('scout'), curve = $('curve'), loop = $('loop'), hero = $('hero');
+  var curve = $('curve'), loop = $('loop'), hero = $('hero');
   function frame(){
     var y = scrollY, dy = y - lastY; lastY = y;
     if (dy) dir = dy > 0 ? -1 : 1;
     burger.classList.toggle('on', y > innerHeight * .6 && y < loop.offsetTop - innerHeight * .4 || innerWidth <= 900);
     tracks.forEach(function(tr, i){
       var r = tr.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return;
-      var w = tr.scrollWidth / (tr.classList.length && tr.parentNode.classList.contains('name') ? 3 : 2);
-      var sp = reduce ? 0 : (.06 + Math.min(Math.abs(dy), 60) * .02) * (tr.parentNode.classList.contains('b') ? -dir : dir);
+      var w = tr.scrollWidth / 3;
+      var sp = reduce ? 0 : (.06 + Math.min(Math.abs(dy), 60) * .02) * dir;
       off[i] = (off[i] + sp * 100 / Math.max(w, 1) * 4) % 100; if (off[i] > 0) off[i] -= 100;
       tr.style.transform = 'translateX(' + (off[i] * w / 100) + 'px)';
     });
     var sr = stEl.getBoundingClientRect(), k = clamp((innerHeight * .85 - sr.top) / (sr.height + innerHeight * .35));
     statement.forEach(function(w, i){ w.style.opacity = reduce || i / statement.length < k ? 1 : .15; });
-    var cr = scout.getBoundingClientRect(), sp2 = clamp(-cr.top / (cr.height - innerHeight));
-    window.SCOUTP = sp2;
-    steps.forEach(function(s, i){ var a = clamp(sp2 * 4.4 - i - .2); s.classList.toggle('on', a > 0); s.firstChild.style.transform = 'scaleX(' + a + ')'; });
     var cu = curve.getBoundingClientRect(); curve.style.transform = 'scaleY(' + clamp((cu.top + innerHeight * .1) / innerHeight * 1.4) + ')';
     if (!document.body.classList.contains('open') && y >= loop.offsetTop - 1) {
       var ny = y - loop.offsetTop;
@@ -780,6 +692,7 @@ let dragging = false, lx = 0, ly = 0, vy = 0, intro = 0, seen = false, visible =
 canvas.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => { if (!dragging) return; vy = (e.clientX - lx) * .005; globe.rotation.y += vy; tiltT = THREE.MathUtils.clamp(tiltT + (e.clientY - ly) * .004, -.5, .8); lx = e.clientX; ly = e.clientY; });
 const up = () => dragging = false; canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+renderer.render(scene, camera); // prepared at load, so scrolling to it does not stall
 new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if (visible && !seen) { seen = true; intro = 1; globe.rotation.y = BASE_Y - 2.4; } }), { threshold: .2 }).observe(wrap);
 
 function layout() {
@@ -812,6 +725,8 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 </script>
+<script src="https://unpkg.com/matter-js@0.20.0/build/matter.min.js" defer></script>
+<script type="module" src="/engineering/sections.js"></script>
 
 </body>
 </html>
