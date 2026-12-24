@@ -165,6 +165,8 @@ window.CONTENT = {
         note: 'Beauty brand storefront. Warm palette, serif display type, shop, ritual and order tracking.', tags: ['Redesign', 'E-commerce UI', 'Campaign creatives'] },
       { name: 'Kettlefold', url: 'samples/kettlefold/', cta: 'View sample', img: 'assets/work/kettlefold.jpg', kind: 'Shop concept', year: '2026',
         note: 'Sample site for a made-up tea brand. A 3D pop-up book turns its pages as you scroll, with paper tabs to pull and sound for every page.', tags: ['Concept', '3D paper', 'Interactive'] },
+      { name: 'Ondelle', url: 'samples/ondelle/', cta: 'View sample', img: 'assets/work/ondelle.jpg', kind: 'Marketing studio concept', year: '2026',
+        note: 'Sample site for a made-up marketing studio. A slow rose glow, large elegant type, and work panels that slide open one at a time.', tags: ['Concept', 'Editorial', 'Motion'] },
       { name: 'Norrvale', url: 'samples/norrvale/', cta: 'View sample', img: 'assets/work/norrvale.jpg', kind: 'Real estate concept', year: '2026',
         note: 'Sample site for a made-up property developer. A 3D city that grows, changes light and turns to night as you scroll.', tags: ['Concept', '3D website', 'Real estate'] },
       { name: 'Ferrin', url: 'samples/ferrin/', cta: 'View sample', img: 'assets/work/ferrin.jpg', kind: 'Product concept', year: '2026',

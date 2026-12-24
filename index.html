@@ -286,7 +286,7 @@ em{font-family:var(--sf);font-style:italic;font-weight:400}
     var host = s.url ? s.url.replace(/^https?:\/\//, '') : 'coming soon';
     var shot = s.img ? '<div class="img"><img src="' + s.img + '" alt="' + s.name + ' website homepage" loading="lazy"></div>' : '<div class="mock">' + s.name + '<small>Preview coming soon</small></div>';
     return '<article class="card" style="--i:' + i + ';--bg:' + bgs[i % bgs.length] + '"><div class="shot"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>' + host + '</span></div>' + shot + '</div></div>' +
-      '<div class="info"><div><div class="idx"><span>0' + (i + 1) + ' / 0' + S.sites.length + '</span><span>' + s.kind + ' · ' + s.year + '</span></div><h3>' + s.name + '</h3><p>' + s.note + '</p><div class="tags">' + s.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div></div>' +
+      '<div class="info"><div><div class="idx"><span>' + String(i + 1).padStart(2, 0) + ' / ' + String(S.sites.length).padStart(2, 0) + '</span><span>' + s.kind + ' · ' + s.year + '</span></div><h3>' + s.name + '</h3><p>' + s.note + '</p><div class="tags">' + s.tags.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div></div>' +
       (s.url ? '<a class="btn lime" style="align-self:flex-start;margin-top:2rem" href="' + s.url + '" target="_blank" rel="noopener" data-cursor="Visit">' + (s.cta || 'Visit live site') + ' ↗</a>' : '<span class="btn" style="align-self:flex-start;margin-top:2rem;opacity:.6">In progress</span>') + '</div></article>';
   }).join('');
   // reels

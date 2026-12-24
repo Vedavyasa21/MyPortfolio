@@ -109,3 +109,7 @@ The scroll films (`film.mp4`, `film-tall.mp4`) in Ferrin, Wildermay, Tidewell an
 # Kettlefold
 
 No photos. Every drawing is cut in code (`kettlefold/pages.js`). The letters in `kettlefold/letters.js` are outlines of the font Shrikhand (SIL Open Font License 1.1). The sounds were made with earshot and need no credit.
+
+# Ondelle
+
+The pictures come from an earlier concept site (`NxvoraConcept10`, kept outside this repository). The posters were set again with made-up brand names. Fonts: Switzer (Fontshare) and Italiana (Google Fonts), loaded from their own services.

@@ -9,3 +9,6 @@ write-test.html
 # OS files
 Thumbs.db
 .DS_Store
+
+# Nxvora concept sites: kept here, not part of the public portfolio
+concepts/
