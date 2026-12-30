@@ -1,4 +1,5 @@
-// Single source of truth for every version of the site. Edit facts here only.
+// Single source of truth for both sites. Edit facts here only.
+// Exception: /profile/ is plain HTML for recruiters. Change facts there by hand and print its PDFs again.
 // Status labels are deliberate: don't upgrade "Concept" / "Baseline" / "Exploring" without evidence.
 window.CONTENT = {
   profile: {
